@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Card,
   CardBody,
@@ -134,6 +134,15 @@ function Services() {
   ] = useState(false);
   const user = useSelector((state) => state.user);
 
+  // shortcut: clears a body scroll lock (modal-open + overflow:hidden) left by a reactstrap Modal
+  // that was still open during a redirect; remove once the leaking modal is found
+  useEffect(() => {
+    if (!document.querySelector(".modal.show")) {
+      document.body.classList.remove("modal-open");
+      document.body.style.overflow = "";
+    }
+  }, []);
+
   const toggleModal = (permitType) => {
     switch (permitType) {
       case "MAYORS CERTIFICATE":
@@ -213,7 +222,13 @@ function Services() {
           <Breadcrumbs title="Services" breadcrumbItem="Application Forms" />
           <Row>
             <Col xs="12">
-              <Card style={styles.section}>
+              <Card
+                style={{
+                  background: "transparent",
+                  border: 0,
+                  boxShadow: "none",
+                }}
+              >
                 <CardBody>
                   <Container>
                     <Row>

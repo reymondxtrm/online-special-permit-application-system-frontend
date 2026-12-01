@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap");
 .permit-container {
   border: 1px solid black;
   width: 359px;
@@ -195,3 +196,191 @@
   font-size: 8px;
 }
 /*resusable*/
+
+/* ===== Occupational Permit ID card (front + back). Prefixed "op-" because this
+   file is imported globally in App.js; the old rules above are kept since other
+   printables rely on their leaked generic class names. ===== */
+.op-sheet {
+  display: flex;
+  gap: 4px;
+  padding: 20px;
+  color: #1b3f6e;
+  font-family: "Montserrat", "Segoe UI", Arial, sans-serif;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.op-card {
+  width: 2.9in;
+  height: 4.15in;
+  border: 1px solid #000;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.op-card p {
+  margin: 0;
+}
+/* --- front --- */
+.op-front {
+  align-items: center;
+  padding-top: 10px;
+}
+.op-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 7.5px;
+  line-height: 9.5px;
+  color: #1b3f6e;
+}
+.op-logo {
+  width: 36px;
+  height: 36px;
+}
+.op-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  margin-top: 5px;
+}
+.op-photo {
+  width: 1.35in;
+  height: 1.35in;
+  margin-top: 5px;
+  border-radius: 9px;
+  overflow: hidden;
+  background: #e9eef4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8px;
+}
+.op-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.op-permit-no {
+  font-size: 6px;
+  color: #333;
+  margin: 3px 0 2px;
+}
+.op-name {
+  width: 100%;
+  background: #1b3f6e;
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.1;
+  padding: 5px 8px;
+  box-sizing: border-box;
+}
+.op-occupation {
+  width: 100%;
+  background: linear-gradient(90deg, #1b3f6e 0%, #1a7fc4 45%, #22a3e0 100%);
+  color: #fff;
+  font-size: 9px;
+  text-align: center;
+  padding: 3px 0;
+}
+.op-occupation b {
+  font-weight: 700;
+}
+.op-signatory {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 6px;
+  line-height: 7.5px;
+  color: #222;
+  margin-top: 8px;
+}
+.op-signatory-name {
+  font-size: 7.5px;
+  font-weight: 700;
+  color: #1b3f6e;
+  text-decoration: underline;
+}
+.op-authority {
+  margin-top: 1px;
+}
+.op-signature-space {
+  height: 38px;
+}
+.op-signature-space + .op-signatory {
+  margin-top: 0;
+}
+.op-front-footer {
+  width: 100%;
+  margin-top: auto;
+  padding: 0 8px 8px;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  font-size: 5.5px;
+  font-weight: 700;
+  color: #222;
+}
+.op-butuan-on {
+  width: 64px;
+  height: 24px;
+  object-fit: contain;
+}
+/* --- back --- */
+.op-back {
+  padding: 16px 14px 10px 24px;
+  font-size: 8.5px;
+  line-height: 10px;
+}
+.op-pill {
+  align-self: flex-start;
+  width: 1.4in;
+  margin: 16px 0 6px;
+  padding: 4px 0;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #1b3f6e 0%, #1a7fc4 70%, #22a3e0 100%);
+  color: #fff;
+  font-size: 8.5px;
+  font-weight: 700;
+  text-align: center;
+}
+.op-pill:first-child {
+  margin-top: 0;
+}
+.op-value {
+  font-weight: 700;
+}
+.op-mt {
+  margin-top: 6px;
+}
+.op-grid {
+  display: grid;
+  grid-template-columns: 0.8in 1fr;
+}
+.op-grid b {
+  font-weight: 700;
+}
+.op-back-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+}
+.op-back-footer svg {
+  display: block;
+}
+.op-or {
+  font-size: 7.5px;
+  line-height: 9.5px;
+  padding-top: 18px;
+}
+.op-note {
+  color: #e04136;
+  font-style: italic;
+  font-size: 7px;
+  text-align: right;
+  margin-top: 10px;
+}

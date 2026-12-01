@@ -656,7 +656,7 @@ const ClientTable = ({ applicationType, status, activeTab }) => {
                         : undefined
                     }
                   >
-                    <td>
+                    <td className="cell-select">
                       {isCompany && rowStatus === "for_payment" && (
                         <Input
                           type="checkbox"
@@ -674,10 +674,10 @@ const ClientTable = ({ applicationType, status, activeTab }) => {
                       )}
                     </td>
 
-                    <td>
+                    <td className="cell-index">
                       <div className="d-flex gap-2">{`${index + 1}.`}</div>
                     </td>
-                    <td>
+                    <td data-label="Status">
                       <Badge
                         color={STATUS_COLORS[rowStatus] || "secondary"}
                         data-testid="row-status"
@@ -692,7 +692,7 @@ const ClientTable = ({ applicationType, status, activeTab }) => {
                         </Badge>
                       )}
                     </td>
-                    <td>
+                    <td data-label="Reference No.">
                       {["for_signature", "completed"].includes(rowStatus) &&
                       application.reference_no
                         ? application.reference_no
@@ -701,21 +701,23 @@ const ClientTable = ({ applicationType, status, activeTab }) => {
 
                     {isPersonalPermit && (
                       <>
-                        <td>{application.application_purpose?.name}</td>
+                        <td data-label="Purpose">
+                          {application.application_purpose?.name}
+                        </td>
                         {applicationType === "good_moral" && (
                           <>
-                            <td>
+                            <td data-label="Exemption">
                               {application.permit_application_exemption
                                 ?.exempted_case_name || "N/A"}
                             </td>
-                            <td>
+                            <td data-label="Exemption Status">
                               {application.permit_application_exemption
                                 ?.status || "N/A"}
                             </td>
                           </>
                         )}
                         {DOCUMENT_COLUMNS.map((d) => (
-                          <td key={d.key}>
+                          <td key={d.key} data-label={d.label}>
                             {fileCell(d.key, application.uploaded_file?.[d.key], "View")}
                           </td>
                         ))}
@@ -724,15 +726,19 @@ const ClientTable = ({ applicationType, status, activeTab }) => {
 
                     {isEventPermit && (
                       <>
-                        <td>{application?.requestor_name}</td>
-                        <td>{application?.event_name}</td>
-                        <td>
+                        <td data-label="Requestor">
+                          {application?.requestor_name}
+                        </td>
+                        <td data-label="Name of Event">
+                          {application?.event_name}
+                        </td>
+                        <td data-label="Date From">
                           {dateOfEvent(
                             application?.event_date_from,
                             application?.event_time_from,
                           )}
                         </td>
-                        <td>
+                        <td data-label="Date To">
                           {dateOfEvent(
                             application?.event_date_to,
                             application?.event_time_to,
@@ -745,9 +751,13 @@ const ClientTable = ({ applicationType, status, activeTab }) => {
                       <>
                         {isCompany ? (
                           <>
-                            <td>{application?.requestor_name}</td>
-                            <td>{application?.corporation_member?.sex}</td>
-                            <td>
+                            <td data-label="Name of Requestor">
+                              {application?.requestor_name}
+                            </td>
+                            <td data-label="Gender">
+                              {application?.corporation_member?.sex}
+                            </td>
+                            <td data-label="Address">
                               {
                                 application?.corporation_member
                                   ?.user_addresses_morph?.[0]
@@ -756,9 +766,11 @@ const ClientTable = ({ applicationType, status, activeTab }) => {
                             </td>
                           </>
                         ) : (
-                          <td>{application?.requestor_name}</td>
+                          <td data-label="Name">
+                            {application?.requestor_name}
+                          </td>
                         )}
-                        <td>
+                        <td data-label="Attachment">
                           <Button
                             size="sm"
                             color="success"
@@ -775,13 +787,17 @@ const ClientTable = ({ applicationType, status, activeTab }) => {
                       </>
                     )}
 
-                    <td>
+                    <td data-label="Amount">
                       {application?.order_of_payment?.total_amount != null
                         ? `₱ ${application.order_of_payment.total_amount}`
                         : "—"}
                     </td>
-                    <td>{remarksOf(application, rowStatus)}</td>
-                    <td className="text-nowrap">{renderActions(application, rowStatus)}</td>
+                    <td data-label="Remarks">
+                      {remarksOf(application, rowStatus)}
+                    </td>
+                    <td data-label="Actions" className="cell-actions text-nowrap">
+                      {renderActions(application, rowStatus)}
+                    </td>
                   </tr>
                 );
               })

@@ -28,7 +28,6 @@ import DepartmentHeadSingnatory from "./CertificateSections/DepartmentHeadSingna
 import { REVISION_CODE } from "assets/data/data";
 import { debounce } from "lodash";
 import QrCodeGenerator from "./CertificateSections/QrCodeGenerator";
-import index from "pages/Dashboard-Blog";
 import AdditionalParagraphForWithCase from "./CertificateSections/AdditionalParagraphForWithCase";
 const CertificateFormat = React.forwardRef((props, ref) => {
   const {
@@ -54,6 +53,7 @@ const CertificateFormat = React.forwardRef((props, ref) => {
   } = props;
   const [scale, setScale] = useState(1);
   const certificateRef = useRef();
+  const footerRef = useRef();
 
   const year = new Date();
   const paperSize =
@@ -80,7 +80,8 @@ const CertificateFormat = React.forwardRef((props, ref) => {
 
     const adjustScale = () => {
       if (!isRunning) return;
-      const currentHeight = container.scrollHeight;
+      const currentHeight =
+        container.scrollHeight + (footerRef.current?.offsetHeight || 0);
       const tolerance = 5;
       const lowerBound = maxHeight - 80;
       const upperBound = maxHeight + tolerance;
@@ -136,6 +137,8 @@ const CertificateFormat = React.forwardRef((props, ref) => {
   let subHeader = "";
   if (permitType === "use_of_government_property") {
     subHeader = "USE OF GOVERNMENT PROPERTY";
+  } else if (permitType === "event") {
+    subHeader = "EVENT";
   } else if (permitType === "recorrida") {
     subHeader = "RECORRIDA";
   } else if (permitType === "parade") {
@@ -143,7 +146,7 @@ const CertificateFormat = React.forwardRef((props, ref) => {
   } else if (permitType === "motorcade") {
     subHeader = "MOTORCADE";
   } else if (permitType === "good_moral" && !isCase) {
-    subHeader = "Certificate of Good Moral Character";
+    subHeader = "CERTIFICATE OF GOOD MORAL CHARACTER";
   } else subHeader = "";
 
   return (
@@ -153,7 +156,7 @@ const CertificateFormat = React.forwardRef((props, ref) => {
       style={{ "--scale": scale }}
       id="dynamic-print-style"
     >
-      <div ref={certificateRef}>
+      <div ref={certificateRef} className="certificate-body">
         <table className="certificate-table">
           <tbody>
             <tr className="certificate-header">
@@ -172,19 +175,14 @@ const CertificateFormat = React.forwardRef((props, ref) => {
                   <div style={{ paddingTop: "5px" }}>
                     <div className="d-flex gap-5">
                       <div className="header-text" style={{ color: "black" }}>
-                        {" "}
                         <p>Republic of the Philippines</p>
-                        <p>CITY GOVERNMENT OF BUTUAN</p>
-                        <p>CITY BUSINESS PERMITS AND LICENSING DEPARTMENT</p>
-                        <p>
-                          City Hall Bldg., J.P. Rosales Ave., Doongan, Butuan
-                          City
-                        </p>
+                        <p>City Government of Butuan</p>
                       </div>
-                      <div className="qr-wrapper d-flex align-items-center">
+                      <div className="qr-wrapper">
                         <QrCodeGenerator
                           specialPermitId={specialPermitApplicationId}
                         />
+                        <p className="reference-no">{referenceNo}</p>
                       </div>
                     </div>
                     {/* <img
@@ -194,21 +192,6 @@ const CertificateFormat = React.forwardRef((props, ref) => {
                     /> */}
                   </div>
                 </div>
-              </td>
-            </tr>
-            <tr>
-              <td colSpan="2" style={{ textAlign: "right" }}>
-                <p
-                  style={{
-                    fontSize: `${scale * 14}pt`,
-                    fontWeight: "bold",
-                    color: "#11a7ee",
-                    marginRight: "1.5cm",
-                    marginBottom: "0px",
-                  }}
-                >
-                  {referenceNo}
-                </p>
               </td>
             </tr>
             <tr>
@@ -247,56 +230,47 @@ const CertificateFormat = React.forwardRef((props, ref) => {
                   permitType === "mayors_permit") && (
                   <MayorSignatory permitType={permitType} />
                 )} */}
-                <DepartmentHeadSingnatory />
+                <DepartmentHeadSingnatory permitType={permitType} />
               </td>
             </tr>
 
-            {/* Footer Section */}
-            <tr className="certificate-footer">
-              <td colSpan="2">
-                <div className="footer-content">
-                  {orNo && !exempted ? (
-                    <PermitStamp
-                      orNo={orNo}
-                      ORDate={ORDate}
-                      dateIssued={dateIssued}
-                      approvedBy={approvedBy}
-                      scale={scale}
-                    />
-                  ) : (
-                    <PermitStampWithExemption
-                      exemptedCases={exemptedCases}
-                      dateIssued={dateIssued}
-                      approvedBy={approvedBy}
-                      ordinance={ordinance}
-                      scale={scale}
-                    />
-                  )}
-                  <div className="footer-right">
-                    <img src={butuanOnLogo} alt="Butuan On Logo" />
-                  </div>
-                </div>
-                <div className="footer-note">
-                  <p className="footer-tagline">
-                    “Fast, Efficient and Friendly Service”
-                  </p>
-                  {(permitType === "good_moral" ||
-                    permitType === "mayors_permit") && (
-                    <p className="footer-warning">
-                      {`Note: This permit is valid until December 31, ${year.getFullYear()} only.`}
-                    </p>
-                  )}
-                  <p className="footer-code">{REVISION_CODE[permitType]}</p>
-                  {/* <img
-                    style={{ width: "100%" }}
-                    src={footerLine}
-                    alt="CGB Logo"
-                  /> */}
-                </div>
-              </td>
-            </tr>
           </tbody>
         </table>
+      </div>
+
+      {/* Footer Section: outside the table so it sits at the page bottom (margin-top: auto) */}
+      <div ref={footerRef} className="certificate-footer">
+        <div className="footer-content">
+          <div>
+            {orNo && !exempted ? (
+              <PermitStamp
+                orNo={orNo}
+                ORDate={ORDate}
+                dateIssued={dateIssued}
+                approvedBy={approvedBy}
+                scale={scale}
+              />
+            ) : (
+              <PermitStampWithExemption
+                exemptedCases={exemptedCases}
+                dateIssued={dateIssued}
+                approvedBy={approvedBy}
+                ordinance={ordinance}
+                scale={scale}
+              />
+            )}
+            {(permitType === "good_moral" ||
+              permitType === "mayors_permit") && (
+              <p className="footer-warning">
+                {`Note: This permit is valid until December 31, ${year.getFullYear()} only.`}
+              </p>
+            )}
+          </div>
+          <div className="footer-right">
+            <img src={butuanOnLogo} alt="Butuan On Logo" />
+            <p className="footer-code">{REVISION_CODE[permitType]}</p>
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -149,26 +149,47 @@
 }
 
 /* ===== CERTIFICATE TABLE ===== */
-.certificate-table {
+/* Printables/Events/style.css is also imported globally (App.js) and reuses
+   these class names (box-shadow border, flex wrapper, fixed header/footer
+   heights). The #dynamic-print-style prefix keeps this certificate's rules
+   winning over it. */
+#dynamic-print-style.certificate-wrapper {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 0;
+  background-color: white;
+  /* 2027 layout: grey + light-blue corner triangles (top-left, bottom-right).
+     SVG polygons, not hard-stop linear-gradients: Chrome prints dark seams
+     along gradient diagonals. Coordinates are % of the page. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon points='0,0 35,0 0,12' fill='%23a8d8f0'/%3E%3Cpolygon points='0,0 15,0 0,13' fill='%239aa9b8'/%3E%3Cpolygon points='100,100 75,100 100,91' fill='%23a8d8f0'/%3E%3Cpolygon points='100,100 90,100 100,82' fill='%239aa9b8'/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+#dynamic-print-style .certificate-body {
+  flex-shrink: 0;
+}
+
+#dynamic-print-style .certificate-table {
   width: 100%;
-  height: 100%;
-  background-image: url("../../../../../assets/images/permit-background-1.png");
-  background-size: cover;
-  background-position: center;
+  height: auto;
+  box-shadow: none;
   border-collapse: collapse;
   table-layout: fixed;
-  /* border: 1px dashed #3a38ad; */
-  border-collapse: collapse;
-  background-repeat: no-repeat;
 }
 
 /* ===== HEADER SECTION ===== */
-.certificate-header {
+#dynamic-print-style .certificate-header {
+  height: auto;
+  padding: 0;
   text-align: center;
   vertical-align: top;
 }
 
-.header-content {
+#dynamic-print-style .header-content {
   display: flex;
   align-items: flex-start;
   padding: calc(15px * var(--scale)) calc(20px * var(--scale));
@@ -181,20 +202,21 @@
   object-fit: contain;
 }
 
-.header-text {
+#dynamic-print-style .header-text {
   flex: 1;
   margin-left: calc(5px * var(--scale));
-  padding-top: calc(20px * var(--scale));
-  font-size: calc(12pt * var(--scale));
+  padding-top: calc(45px * var(--scale));
+  font-family: "Montserrat", sans-serif;
+  font-size: calc(15pt * var(--scale));
   line-height: 1.2;
   color: #000000 !important;
 }
 
-.header-text p {
+#dynamic-print-style .header-text p {
   margin: 0;
   padding: 0;
   text-align: left;
-  font-weight: 500;
+  font-weight: 700;
   color: #000000 !important;
 }
 
@@ -203,13 +225,27 @@
   color: #000000 !important;
 }
 
+/* let the header text + QR block take the rest of the row so the QR sits at the far right */
+#dynamic-print-style .header-content > div:last-child {
+  flex: 1;
+}
+
 /* ===== QR CODE ===== */
 .qr-wrapper {
   margin-left: auto;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
   margin-right: calc(15px * var(--scale));
+}
+
+.reference-no {
+  font-family: "Montserrat", sans-serif;
+  font-size: calc(12pt * var(--scale));
+  font-weight: 700;
+  color: #000000;
+  margin: calc(6px * var(--scale)) 0 0;
+  white-space: nowrap;
 }
 
 /* ===== CONTENT SECTION ===== */
@@ -237,7 +273,7 @@
   color: #ff0d21;
   margin-bottom: 1em;
   text-align: justify;
-  line-height: 1.5;
+  line-height: 1.3;
 }
 
 .conditions-list {
@@ -249,7 +285,6 @@
   font-family: "Montserrat", sans-serif;
   font-size: calc(14pt * var(--scale));
   font-weight: 500;
-  font-style: italic;
   text-align: justify;
   /* line-height: 1.5; */
   margin-bottom: calc(5px * var(--scale));
@@ -257,9 +292,9 @@
 
 /* ===== MAYOR SIGNATORY SECTION ===== */
 .mayor-signatory {
-  --mayor-font-size: 17pt;
-  --mayor-top-padding: 70px;
-  --mayor-bottom-padding: 30px;
+  --mayor-font-size: 14pt;
+  --mayor-top-padding: 20px;
+  --mayor-bottom-padding: 16px;
 }
 
 .signatory-section {
@@ -284,21 +319,21 @@
 
 .mayor-position {
   font-size: calc(var(--mayor-font-size) * var(--scale));
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .mayor-authority {
   font-size: calc(var(--mayor-font-size) * var(--scale));
   padding-top: calc(var(--mayor-bottom-padding) * var(--scale));
-  font-style: italic;
   word-wrap: break-word;
   white-space: normal;
 }
 
 /* ===== DEPARTMENT HEAD SIGNATORY SECTION ===== */
 .dept-head-signatory {
-  --dept-head-font-size: 17pt;
-  --dept-head-top-padding: 120px;
+  --dept-head-font-size: 14pt;
+  --dept-head-top-padding: 110px;
+  /* space for the digital signature; .dept-head-name padding loses to .signatory-section p */
   margin-top: calc(var(--dept-head-top-padding) * var(--scale));
 }
 .dept-head-name {
@@ -310,7 +345,7 @@
 
 .dept-head-position {
   font-size: calc(var(--dept-head-font-size) * var(--scale));
-  font-weight: 500;
+  font-weight: 400;
 }
 
 /* ===== EVENT NAME SECTION ===== */
@@ -323,10 +358,11 @@
 .event-name-text {
   font-family: "Montserrat", sans-serif;
   font-size: calc(21pt * var(--scale));
-  font-weight: 700;
+  font-weight: 500;
+  text-decoration: underline;
   margin-bottom: calc(14px * var(--scale));
   text-align: center;
-  line-height: 1.5;
+  line-height: 1.3;
   margin-top: 0;
   padding-top: 0;
   padding-bottom: 0;
@@ -350,7 +386,7 @@
   text-indent: calc(50px * var(--scale));
   margin-bottom: 1em;
   text-align: justify;
-  line-height: 1.5;
+  line-height: 1.3;
   margin-top: 0;
 }
 /* ===== ADDITIONAL PARAGRAPH SECTION ===== */
@@ -369,7 +405,7 @@
   text-indent: calc(50px * var(--scale));
   margin-bottom: 1em;
   text-align: justify;
-  line-height: 1.5;
+  line-height: 1.3;
   margin-top: 0;
 }
 /*====WITH CASE ADDITINAL TEXT====*/
@@ -384,12 +420,12 @@
 
 .case-additional-text {
   font-family: "Montserrat", sans-serif;
-  font-size: calc(16pt * var(--scale));
+  font-size: calc(12pt * var(--scale));
   font-weight: 500;
   /* text-indent: calc(50px * var(--scale)); */
   margin-bottom: 1em;
   text-align: justify;
-  line-height: 1.5;
+  line-height: 1.3;
   margin-top: 0;
 }
 
@@ -404,7 +440,7 @@
   font-family: "Montserrat", sans-serif;
   font-size: calc(30pt * var(--scale));
   font-weight: 700;
-  color: #154172;
+  color: #0f3b4f;
   margin: 0;
   padding: 0;
 }
@@ -420,7 +456,7 @@
 .purpose-text {
   font-family: "Montserrat", sans-serif;
   font-size: calc(19pt * var(--scale));
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: underline;
   margin: 0;
   padding: 0;
@@ -442,7 +478,7 @@
   text-indent: calc(50px * var(--scale));
   margin-bottom: 1em;
   text-align: justify;
-  line-height: 1.5;
+  line-height: 1.3;
   margin-top: 0;
 }
 
@@ -460,21 +496,21 @@
 .subheader-title {
   font-family: "Montserrat", sans-serif;
   font-size: calc(19pt * var(--scale));
-  font-weight: 600;
-  color: #154172;
+  font-weight: 500;
+  color: #000000;
   margin: 0;
   padding: 0;
 }
 
 .subheader-title--light {
-  font-weight: 400; /* Lighter weight for good_moral */
+  font-weight: 500; /* Lighter weight for good_moral */
 }
 
 .subheader-series {
-  font-family: "Book Antiqua", serif;
+  font-family: "Montserrat", sans-serif;
   font-size: calc(13pt * var(--scale));
-  font-style: italic;
-  color: #11a7ee;
+  font-weight: 600;
+  color: #000000;
   margin: 0;
   padding: 0;
 }
@@ -495,7 +531,7 @@
   text-indent: calc(50px * var(--scale));
   margin-bottom: 1em;
   text-align: justify;
-  line-height: 1.5;
+  line-height: 1.3;
   margin-top: 0;
 }
 
@@ -518,67 +554,62 @@
   font-weight: 500;
   margin-bottom: 1em;
   text-align: justify;
-  line-height: 1.5;
+  line-height: 1.3;
   margin-top: 0;
 }
 
 /* ===== FOOTER SECTION ===== */
-.certificate-footer {
-  text-align: center;
-  padding: calc(10px * var(--scale));
-  vertical-align: bottom;
+#dynamic-print-style .certificate-footer {
+  margin-top: auto;
+  flex-shrink: 0;
+  height: auto;
+  text-align: left;
+  padding: 0 calc(30px * var(--scale)) calc(10px * var(--scale));
 }
 
-.footer-content {
+#dynamic-print-style .footer-content {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  margin-left: calc(30px * var(--scale));
+  align-items: flex-end;
 }
 
-.footer-left p {
+#dynamic-print-style .footer-left p {
   margin: 0;
-  font-size: calc(11pt * var(--scale));
+  font-family: "Montserrat", sans-serif;
+  font-size: calc(9pt * var(--scale));
   text-align: left;
   line-height: 1.2;
 }
 
-.footer-small {
-  font-size: calc(9pt * var(--scale));
-  color: black;
+#dynamic-print-style .footer-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
 }
 
-.footer-right img {
+#dynamic-print-style .footer-right img {
   height: calc(79px * var(--scale));
   width: calc(213px * var(--scale));
   object-fit: contain;
 }
 
-.footer-note {
-  text-align: center;
-  font-size: calc(13pt * var(--scale));
-}
-
-.footer-tagline {
+#dynamic-print-style .footer-warning {
   margin: 0;
-  font-style: italic;
-  color: green;
-}
-
-.footer-warning {
-  margin: 0;
-  font-size: calc(17px * var(--scale));
-  color: rgb(197, 55, 55);
+  padding-left: 20px;
+  font-family: "Montserrat", sans-serif;
+  font-size: calc(9pt * var(--scale));
+  color: #e53935;
   font-weight: bold;
+  text-align: left;
 }
 
-.footer-code {
-  text-align: right;
-  margin-bottom: 0;
-  margin-right: calc(30px * var(--scale));
-  font-size: calc(10pt * var(--scale));
+#dynamic-print-style .footer-code {
+  margin: 0;
+  font-family: "Montserrat", sans-serif;
+  font-size: calc(8pt * var(--scale));
   font-weight: bold;
   color: black;
+  text-align: right;
 }
 
 /* ===== PRINT  ===== */
@@ -597,9 +628,23 @@
     --scale: 1;
   }
 
+  /* page margin is 0 (react-to-print), so height + 2 x 9mm margin must fit the
+     sheet or the footer spills onto a second page */
+  #dynamic-print-style.certificate-wrapper.a4 {
+    height: calc(297mm - 18mm);
+    margin: 9mm auto;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  #dynamic-print-style.certificate-wrapper.legal {
+    height: calc(355.6mm - 18mm);
+    margin: 9mm auto;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
   .certificate-table {
-    width: 100%;
-    height: 100%;
     page-break-inside: avoid;
   }
 
@@ -635,11 +680,11 @@
     print-color-adjust: exact;
   }
 
-  .header-text {
-    font-size: 11pt !important;
+  #dynamic-print-style .header-text {
+    font-size: 15pt !important;
     line-height: 1.2 !important;
     color: #000000 !important;
-    padding-top: 20px !important;
+    padding-top: 45px !important;
     margin-left: 5px !important;
   }
 

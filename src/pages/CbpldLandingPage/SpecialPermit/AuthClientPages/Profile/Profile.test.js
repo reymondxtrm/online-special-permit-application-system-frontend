@@ -32,6 +32,9 @@ const profile = {
     height: "170",
     weight: "65",
     blood_type: "O+",
+    emergency_contact_name: "MARIA DELA CRUZ",
+    emergency_contact_relationship: "MOTHER",
+    emergency_contact_number: "09170000002",
     age: 36,
   },
   user_phone_numbers: [{ phone_number: "09170000001", type: null }],
@@ -130,6 +133,9 @@ describe("Client profile personal details", () => {
       barangay: "DOONGAN",
       subdivision: "VILLA",
       address_line: "P-1",
+      emergency_contact_name: "MARIA DELA CRUZ",
+      emergency_contact_relationship: "MOTHER",
+      emergency_contact_number: "09170000002",
     });
   });
 

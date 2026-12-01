@@ -104,6 +104,15 @@ const IndividualRegistrationForm = ({
       .email("Invalid email format")
       .required("Email is required"),
     contact_no: Yup.string().required("Contact number is required"),
+    emergency_contact_name: Yup.string().required(
+      "Emergency contact name is required",
+    ),
+    emergency_contact_relationship: Yup.string().required(
+      "Relationship is required",
+    ),
+    emergency_contact_number: Yup.string().required(
+      "Emergency contact number is required",
+    ),
     barangay: Yup.object().required("Barangay is required").nullable(),
     city: Yup.object().required("City is required").nullable(),
     region: Yup.object().required("Region is required").nullable(),
@@ -208,6 +217,9 @@ const IndividualRegistrationForm = ({
           weight: "",
           subdivision: "",
           additional_address: "",
+          emergency_contact_name: "",
+          emergency_contact_relationship: "",
+          emergency_contact_number: "",
         }}
         validationSchema={validationSchema}
         onSubmit={async (values) => {
@@ -784,6 +796,71 @@ const IndividualRegistrationForm = ({
                     value={props.values.contact_no}
                     touched={props.touched.contact_no}
                     errors={props.errors.contact_no}
+                    validation={props}
+                  />
+                </Col>
+              </Row>
+
+              <Row
+                style={{
+                  border: "3px solid #32b3c4ff",
+                  borderRadius: "10px",
+                  paddingTop: "20px",
+                  position: "relative",
+                  marginTop: "30px",
+                }}
+              >
+                <p
+                  style={{
+                    fontSize: "15px",
+                    backgroundColor: "white",
+                    position: "absolute",
+                    top: "-15px",
+                    left: "25px",
+                    width: "auto",
+                    padding: "3px",
+                    color: "#1bb7cb",
+                    fontWeight: "bold",
+                  }}
+                >
+                  Emergency Contact
+                </p>
+                <Col md={5}>
+                  <BasicInputField
+                    col={12}
+                    label="Full Name"
+                    name="emergency_contact_name"
+                    required
+                    placeholder="Enter Full Name"
+                    value={props.values.emergency_contact_name}
+                    touched={props.touched.emergency_contact_name}
+                    errors={props.errors.emergency_contact_name}
+                    validation={props}
+                  />
+                </Col>
+                <Col md={3}>
+                  <BasicInputField
+                    col={12}
+                    label="Relationship"
+                    name="emergency_contact_relationship"
+                    required
+                    placeholder="e.g. Mother"
+                    value={props.values.emergency_contact_relationship}
+                    touched={props.touched.emergency_contact_relationship}
+                    errors={props.errors.emergency_contact_relationship}
+                    validation={props}
+                  />
+                </Col>
+                <Col md={4}>
+                  <BasicInputField
+                    col={12}
+                    label="Contact No."
+                    name="emergency_contact_number"
+                    required
+                    placeholder="Enter Contact No."
+                    value={props.values.emergency_contact_number}
+                    touched={props.touched.emergency_contact_number}
+                    errors={props.errors.emergency_contact_number}
                     validation={props}
                   />
                 </Col>

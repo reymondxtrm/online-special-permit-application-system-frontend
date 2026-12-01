@@ -10,7 +10,9 @@ export default function Conditions({ conditions, permitType }) {
     <tr>
       <td colSpan="2">
         <div className="conditions-wrapper">
-          <p className="conditions-title">Conditions:</p>
+          <p className="conditions-title">
+            Conditions for the validity of this permit:
+          </p>
 
           <ol className="conditions-list">
             {conditions.map((item, index) => (

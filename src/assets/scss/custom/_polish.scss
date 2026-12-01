@@ -74,6 +74,10 @@
     > tbody td {
       vertical-align: middle;
     }
+    // opt-out: <Table className="align-top"> for tall multi-input rows
+    &.align-top > tbody > * > * {
+      vertical-align: top;
+    }
     > tbody tr {
       transition: background-color 0.12s;
     }
@@ -100,6 +104,91 @@
       padding-top: 0.85rem;
       padding-bottom: 0.85rem;
       border-color: rgba($gray-700, 0.07);
+    }
+
+    // Phones: each row becomes a card, each cell a "Label  value" line
+    @media (max-width: 767.98px) {
+      > thead {
+        display: none;
+      }
+      > tbody > tr {
+        display: block;
+        margin-bottom: 0.75rem;
+        border: 1px solid rgba($gray-700, 0.12);
+        border-radius: 0.6rem;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(18, 38, 63, 0.05);
+      }
+      > tbody > tr > td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.45rem 0.85rem;
+        border: 0;
+        text-align: right;
+        word-break: break-word;
+      }
+      > tbody > tr > td[data-label]::before {
+        content: attr(data-label);
+        flex-shrink: 0;
+        font-weight: $font-weight-semibold;
+        color: $gray-600;
+        text-align: left;
+      }
+      > tbody > tr > td.cell-index,
+      > tbody > tr > td.cell-select:empty {
+        display: none;
+      }
+      > tbody > tr > td.cell-actions {
+        white-space: normal !important; // override .text-nowrap so buttons wrap
+        > div {
+          flex-wrap: wrap;
+          justify-content: flex-end;
+        }
+      }
+      > tbody > tr > td[colspan] {
+        justify-content: center;
+      }
+    }
+  }
+
+  // Client "My Applications" stage filter: fixed width on desktop, full width on phones
+  .stage-filter {
+    max-width: 250px;
+  }
+
+  // Client permit tabs: one swipeable row on phones instead of wrapping
+  @media (max-width: 767.98px) {
+    .stage-filter {
+      max-width: none;
+    }
+
+    .app-tabs.nav-tabs {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+
+      // "More tabs" shadow at whichever edge still has hidden tabs (CSS-only scroll shadows):
+      // the white "local" covers scroll with the content and hide the shadow once an end is reached.
+      background:
+        linear-gradient(to right, #fff 40%, rgba(#fff, 0)) left center / 32px 100%,
+        linear-gradient(to left, #fff 40%, rgba(#fff, 0)) right center / 32px 100%,
+        radial-gradient(farthest-side at 0 50%, rgba($gray-700, 0.3), rgba($gray-700, 0)) left center / 14px 100%,
+        radial-gradient(farthest-side at 100% 50%, rgba($gray-700, 0.3), rgba($gray-700, 0)) right center / 14px 100%;
+      background-repeat: no-repeat;
+      background-attachment: local, local, scroll, scroll;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+      .nav-link {
+        white-space: nowrap;
+        padding: 0.5rem 0.75rem;
+        font-size: 12px;
+      }
     }
   }
 

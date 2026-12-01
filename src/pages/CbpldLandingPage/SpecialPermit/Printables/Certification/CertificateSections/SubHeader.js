@@ -6,9 +6,6 @@ export default function SubHeader({ permitType, purpose, subHeader }) {
 
   const currentYear = new Date().getFullYear();
 
-  // Determine if we should show the permit type header
-  const showPermitTypeHeader = permitType !== "event";
-
   // Determine what text to display in the header
   const headerText = permitType === "mayors_permit" ? purpose : subHeader;
 
@@ -17,7 +14,7 @@ export default function SubHeader({ permitType, purpose, subHeader }) {
   const text = headerText ? `(${headerText})` : "";
   return (
     <div className="subheader-section">
-      {showPermitTypeHeader && (
+      {!!text && (
         <div className="subheader-wrapper">
           <p
             className={`subheader-title ${

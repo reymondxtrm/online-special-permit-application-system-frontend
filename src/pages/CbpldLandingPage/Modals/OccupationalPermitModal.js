@@ -70,6 +70,9 @@ function OccupationalPermitModal({
   });
 
   const user = useSelector((state) => state.user);
+  // backend also rejects; this only blocks submit early with a clear message
+  const missingEmergencyContact =
+    mode === "create" && tableData && !tableData.has_emergency_contact;
 
   const handleClick = () => {
     fileInputRef.current.click();
@@ -314,18 +317,61 @@ function OccupationalPermitModal({
                         </Col>
                       )}
                     </Row>
+                    {missingEmergencyContact && (
+                      <Row>
+                        <Col>
+                          <div
+                            style={{
+                              backgroundColor: "#c01e341c",
+                              width: "100%",
+                              minHeight: "60px",
+                              borderRadius: "10px",
+                              border: "2px solid #c01e34fd",
+                              marginBottom: "10px",
+                              display: "flex",
+                              alignItems: "center",
+                            }}
+                          >
+                            <i
+                              className="mdi mdi-alert-outline fs-2"
+                              style={{
+                                color: "#eb1834fd",
+                                margin: "5px",
+                              }}
+                            ></i>
+                            <p
+                              className="p-0 m-0"
+                              style={{ color: "#eb1834fd" }}
+                            >
+                              You have no emergency contact on file. Please add
+                              your emergency contact in your profile before
+                              applying.{" "}
+                              <Link
+                                to="/client/profile"
+                                style={{
+                                  textDecoration: "underline",
+                                  color: "#1838ebfd",
+                                }}
+                              >
+                                click here
+                              </Link>
+                            </p>
+                          </div>
+                        </Col>
+                      </Row>
+                    )}
                     <Row>
                       <Col>
                         <Table borderless>
                           <tbody>
                             <tr>
-                              <td className="text-end">
+                              <td className="d-block pb-1">
                                 <Label>
                                   Company Name:
                                   <span style={{ color: "red" }}>&nbsp;*</span>
                                 </Label>
                               </td>
-                              <td colSpan={2}>
+                              <td colSpan={2} className="d-block pt-0">
                                 <BasicInputField
                                   col={12}
                                   label={null}
@@ -340,13 +386,13 @@ function OccupationalPermitModal({
                               </td>
                             </tr>
                             <tr>
-                              <td className="text-end">
+                              <td className="d-block pb-1">
                                 <Label>
                                   Company Address:
                                   <span style={{ color: "red" }}>&nbsp;*</span>
                                 </Label>
                               </td>
-                              <td colSpan={2}>
+                              <td colSpan={2} className="d-block pt-0">
                                 <BasicInputField
                                   col={12}
                                   label={null}
@@ -361,13 +407,13 @@ function OccupationalPermitModal({
                               </td>
                             </tr>
                             <tr>
-                              <td className="text-end">
+                              <td className="d-block pb-1">
                                 <Label>
                                   Occupation:
                                   <span style={{ color: "red" }}>&nbsp;*</span>
                                 </Label>
                               </td>
-                              <td colSpan={2}>
+                              <td colSpan={2} className="d-block pt-0">
                                 <BasicInputField
                                   col={12}
                                   label={null}
@@ -383,13 +429,13 @@ function OccupationalPermitModal({
                             </tr>
 
                             <tr>
-                              <td className="text-end">
+                              <td className="d-block pb-1">
                                 <Label>
                                   Certificate of Employment:
                                   <span style={{ color: "red" }}>&nbsp;*</span>
                                 </Label>
                               </td>
-                              <td colSpan={2}>
+                              <td colSpan={2} className="d-block pt-0">
                                 <div className="d-flex gap-2">
                                   <div
                                     className="flex-grow-1"
@@ -465,14 +511,14 @@ function OccupationalPermitModal({
                             </tr>
 
                             <tr>
-                              <td className="text-end">
+                              <td className="d-block pb-1">
                                 <Label>
                                   Community Tax Certificate:
                                   <span style={{ color: "red" }}>&nbsp;*</span>
                                 </Label>
                               </td>
 
-                              <td colSpan={2}>
+                              <td colSpan={2} className="d-block pt-0">
                                 <div className="d-flex gap-2">
                                   <div
                                     className="flex-grow-1"
@@ -549,13 +595,13 @@ function OccupationalPermitModal({
                             </tr>
 
                             <tr>
-                              <td className="text-end">
+                              <td className="d-block pb-1">
                                 <Label>
                                   ID Picture:
                                   <span style={{ color: "red" }}>&nbsp;*</span>
                                 </Label>
                               </td>
-                              <td colSpan={2}>
+                              <td colSpan={2} className="d-block pt-0">
                                 <div className="d-flex align-items-center gap-2">
                                   {props.values?.id_picture && (
                                     <img
@@ -631,8 +677,8 @@ function OccupationalPermitModal({
                               </td>
                             </tr>
                             <tr>
-                              <td className="py-0"></td>
-                              <td className="pb-0">
+                              <td className="d-none"></td>
+                              <td className="d-block pb-0">
                                 <div
                                   style={{
                                     backgroundColor: "#00c3ff11",
@@ -666,11 +712,11 @@ function OccupationalPermitModal({
                             </tr>
                             {/* {tableData?.company_type === "NON-FOOD-MASSEUR" && ( */}
                             <tr>
-                              <td className="text-end">
+                              <td className="d-block pb-1">
                                 <Label>Training Certificate:</Label>
                               </td>
 
-                              <td colSpan={2}>
+                              <td colSpan={2} className="d-block pt-0">
                                 <div className="d-flex gap-2">
                                   <div
                                     className="flex-grow-1"
@@ -744,7 +790,9 @@ function OccupationalPermitModal({
         <ModalFooter>
           <Button
             style={{ backgroundColor: "#1a56db", color: "white" }}
+            disabled={missingEmergencyContact}
             onClick={async () => {
+              if (missingEmergencyContact) return;
               // Validate form before submitting
               const errors = await formikRef.current.validateForm();
               formikRef.current.setTouched({

@@ -78,6 +78,11 @@ const UserProfile = () => {
     barangay: address?.barangay || "",
     subdivision: address?.subdivision || "",
     address_line: address?.address_line || "",
+    emergency_contact_name: userData?.user_details?.emergency_contact_name || "",
+    emergency_contact_relationship:
+      userData?.user_details?.emergency_contact_relationship || "",
+    emergency_contact_number:
+      userData?.user_details?.emergency_contact_number || "",
   };
 
   const personalValidationSchema = Yup.object().shape({
@@ -103,6 +108,9 @@ const UserProfile = () => {
     barangay: Yup.string().required("Barangay is required"),
     subdivision: Yup.string().nullable(),
     address_line: Yup.string().required("Address line is required"),
+    emergency_contact_name: Yup.string().nullable(),
+    emergency_contact_relationship: Yup.string().nullable(),
+    emergency_contact_number: Yup.string().nullable(),
   });
 
   // Same option values as the registration form
@@ -527,6 +535,45 @@ const UserProfile = () => {
                             </tbody>
                           </Table>
                         )}
+                      </div>
+
+                      {/* Emergency Contact Div */}
+                      <div>
+                        <h6 className="text-primary mt-4 mb-2">
+                          Emergency Contact
+                        </h6>
+                        <Table striped>
+                          <tbody>
+                            <tr>
+                              <th scope="row">Full Name:</th>
+                              <td>
+                                {editableCell(
+                                  "emergency_contact_name",
+                                  userData?.user_details?.emergency_contact_name
+                                )}
+                              </td>
+                            </tr>
+                            <tr>
+                              <th scope="row">Relationship:</th>
+                              <td>
+                                {editableCell(
+                                  "emergency_contact_relationship",
+                                  userData?.user_details
+                                    ?.emergency_contact_relationship
+                                )}
+                              </td>
+                            </tr>
+                            <tr>
+                              <th scope="row">Contact No.:</th>
+                              <td>
+                                {editableCell(
+                                  "emergency_contact_number",
+                                  userData?.user_details?.emergency_contact_number
+                                )}
+                              </td>
+                            </tr>
+                          </tbody>
+                        </Table>
                       </div>
 
                       {/* Address Div */}

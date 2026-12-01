@@ -15,24 +15,16 @@ export default function PermitStampWithExemption({
   };
   return (
     <div className="footer-left" style={{ padding: "20px" }}>
-      <p
-        className="fw-bold"
-        style={{
-          fontFamily: "Bookman Old Style, serif",
-          fontSize: "10px",
-        }}
-      >{`EXEMPTED PER ${ordinance ?? ""} `}</p>
-      <p
-        className="fw-bold"
-        style={{
-          fontFamily: "Bookman Old Style, serif",
-          fontSize: "10px",
-        }}
-      >
-        {exemptedCases ? `(${toPascalCaseWithSpaces(exemptedCases)})` : ""}
+      <p className="fw-bold">{`EXEMPTED PER ${ordinance ?? ""}`}</p>
+      {exemptedCases && (
+        <p className="fw-bold">{`(${toPascalCaseWithSpaces(exemptedCases)})`}</p>
+      )}
+      <p>
+        Date of Official Receipt issued:{" "}
+        <strong>{moment(dateIssued).format("MM/DD/YYYY")}</strong>
       </p>
-      <p className="footer-small" style={{ fontSize: "9x" }}>
-        {moment(dateIssued).format("MM/DD/YYYY hh:mm A")} by: {approvedBy}
+      <p>
+        Prepared by: <strong>{approvedBy}</strong>
       </p>
     </div>
   );

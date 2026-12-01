@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Container, Row, Col, Card, CardBody, Input, Label } from "reactstrap";
 import Breadcrumbs from "components/Common/Breadcrumb";
 import { useSelector } from "react-redux";
@@ -24,6 +24,13 @@ const Applications = () => {
   );
   const [stage, setStage] = useState("");
 
+  // Mobile tabs scroll sideways; keep the active one visible ("nearest" avoids page jumps).
+  useEffect(() => {
+    document
+      .querySelector(".app-tabs .nav-link.active")
+      ?.scrollIntoView?.({ behavior: "smooth", block: "nearest", inline: "center" });
+  }, [activeTab]);
+
   return (
     <React.Fragment>
       <div className="page-content">
@@ -41,7 +48,7 @@ const Applications = () => {
                     <Input
                       id="stage-filter"
                       type="select"
-                      style={{ maxWidth: "250px" }}
+                      className="stage-filter"
                       value={stage}
                       onChange={(e) => setStage(e.target.value)}
                     >
@@ -55,7 +62,7 @@ const Applications = () => {
                   </div>
                   {user.accountType === "individual" ? (
                     <Tabs
-                      className="mb-3"
+                      className="mb-3 app-tabs"
                       activeKey={activeTab}
                       onSelect={setActiveTab}
                     >

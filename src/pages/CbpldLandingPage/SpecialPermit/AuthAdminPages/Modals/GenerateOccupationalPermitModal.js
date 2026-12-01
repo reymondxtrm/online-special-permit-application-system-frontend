@@ -46,7 +46,7 @@ export default function GenerateOccupationalPermitModal({
 
   const isCompany = applicationDetails?.user?.account_type === "company";
   return (
-    <Modal toggle={toggle} isOpen={openModal}>
+    <Modal toggle={toggle} isOpen={openModal} size="lg">
       <ModalHeader toggle={toggle}>
         <p
           style={{

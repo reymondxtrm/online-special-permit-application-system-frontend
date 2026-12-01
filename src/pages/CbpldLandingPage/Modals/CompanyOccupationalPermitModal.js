@@ -205,6 +205,9 @@ export default function CompanyOccupationalPermitModal({
     gender: Yup.string().required("Gender is required"),
     address_line: Yup.string().required("Home address is required"),
     contact_no: Yup.string().required("Contact number is required"),
+    emergency_contact_name: Yup.string().required("Required"),
+    emergency_contact_relationship: Yup.string().required("Required"),
+    emergency_contact_number: Yup.string().required("Required"),
     occupation: Yup.string().required("Occupation is required"),
     no_cedula: Yup.boolean(),
 
@@ -270,6 +273,9 @@ export default function CompanyOccupationalPermitModal({
           city: "",
           province: "",
           contact_no: "",
+          emergency_contact_name: "",
+          emergency_contact_relationship: "",
+          emergency_contact_number: "",
           id_picture: null,
           cedula: null,
           certificate_of_employment: null,
@@ -373,7 +379,7 @@ export default function CompanyOccupationalPermitModal({
               <FieldArray name="employees">
                 {(fieldArrayHelper) => (
                   <>
-                    <Table striped>
+                    <Table striped className="align-top">
                       <thead>
                         <tr>
                           <th>#</th>
@@ -383,6 +389,7 @@ export default function CompanyOccupationalPermitModal({
                           <th>GENDER</th>
                           <th>HOME ADDRESS</th>
                           <th>CONTACT NO.</th>
+                          <th>EMERGENCY CONTACT</th>
                           <th>ID PICTURE</th>
                           <th>CEDULA</th>
                           <th>CERTIFICATE OF EMPLOYMENT</th>
@@ -640,6 +647,32 @@ export default function CompanyOccupationalPermitModal({
                                   }
                                   placeholder={"Phone number"}
                                 />
+                              </td>
+                              <td>
+                                {[
+                                  ["emergency_contact_name", "Full name"],
+                                  ["emergency_contact_relationship", "Relationship"],
+                                  ["emergency_contact_number", "Phone number"],
+                                ].map(([field, placeholder]) => (
+                                  <BasicInputField
+                                    key={field}
+                                    validation={validation}
+                                    type={"text"}
+                                    name={`employees[${index}].${field}`}
+                                    value={employee[field]}
+                                    errors={
+                                      validation?.errors?.employees?.[index]?.[
+                                        field
+                                      ]
+                                    }
+                                    touched={
+                                      validation?.touched?.employees?.[index]?.[
+                                        field
+                                      ]
+                                    }
+                                    placeholder={placeholder}
+                                  />
+                                ))}
                               </td>
                               <td>
                                 <div className="d-flex flex-column gap-2">
@@ -924,6 +957,9 @@ export default function CompanyOccupationalPermitModal({
                               city: "",
                               province: "",
                               contact_no: "",
+                              emergency_contact_name: "",
+                              emergency_contact_relationship: "",
+                              emergency_contact_number: "",
                               id_picture: null,
                               cedula: null,
                               certificate_of_employment: null,
@@ -964,6 +1000,9 @@ export default function CompanyOccupationalPermitModal({
                           gender: true,
                           address_line: true,
                           contact_no: true,
+                          emergency_contact_name: true,
+                          emergency_contact_relationship: true,
+                          emergency_contact_number: true,
                           cedula: true,
                           certificate_of_employment: true,
                           training_certificate: true,
