@@ -18,6 +18,7 @@ const FILE_LABELS = {
   exemption_proof: "Froof of Exemption",
   certificate_of_ordinance: "Cetificate of Ordinance",
   s_e_c_certificate: "SEC Certificate",
+  traffic_assistance_form: "Traffic Assistance Form",
 };
 
 export default function FileIconFormat({

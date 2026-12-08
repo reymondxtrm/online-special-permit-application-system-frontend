@@ -72,23 +72,28 @@ function AttachmentModal({
     },
     event: {
       "Request Letter": uploadedFiles?.request_letter,
+      "Traffic Assistance Form": uploadedFiles?.traffic_assistance_form,
       "Route Plan": uploadedFiles?.route_plan,
       "Sworn Statement": uploadedFiles?.sworn_statement,
     },
     motorcade: {
       "Request Letter": uploadedFiles?.request_letter,
+      "Traffic Assistance Form": uploadedFiles?.traffic_assistance_form,
       "Route Plan": uploadedFiles?.route_plan,
     },
     parade: {
       "Request Letter": uploadedFiles?.request_letter,
+      "Traffic Assistance Form": uploadedFiles?.traffic_assistance_form,
       "Route Plan": uploadedFiles?.route_plan,
     },
     recorrida: {
       "Request Letter": uploadedFiles?.request_letter,
+      "Traffic Assistance Form": uploadedFiles?.traffic_assistance_form,
       "Route Plan": uploadedFiles?.route_plan,
     },
     use_of_government_property: {
       "Request Letter": uploadedFiles?.request_letter,
+      "Traffic Assistance Form": uploadedFiles?.traffic_assistance_form,
       "Route Plan": uploadedFiles?.route_plan,
     },
     occupational_permit: {

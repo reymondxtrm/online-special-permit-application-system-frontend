@@ -200,6 +200,7 @@ function UseOfGovernmentPropertyModal({
 
     request_letter: null,
     route_plan: null,
+    traffic_assistance_form: null,
     official_receipt: null,
 
     or_no: existingData?.or_no || "",
@@ -483,6 +484,58 @@ function UseOfGovernmentPropertyModal({
                         </div>
                       </FormGroup>
 
+                      <FormGroup>
+                        <Label>Traffic Assistance Form</Label>
+                        <div className="d-flex gap-2">
+                          <div className="flex-grow-1">
+                            <Input
+                              type="file"
+                              accept="image/jpeg,image/png,application/pdf"
+                              onChange={(e) => {
+                                handleFileChange(
+                                  e,
+                                  "traffic_assistance_form",
+                                  2,
+                                  props,
+                                );
+                              }}
+                              onBlur={() =>
+                                props.setFieldTouched(
+                                  "traffic_assistance_form",
+                                  true,
+                                )
+                              }
+                              disabled={isCompressing}
+                            />
+                            {compressionErrors[2] && (
+                              <div
+                                className="text-warning mt-1"
+                                style={{ fontSize: "0.875rem" }}
+                              >
+                                Compression error: {compressionErrors[2]}
+                              </div>
+                            )}
+                          </div>
+
+                          {isUpdate && uploadedFiles?.traffic_assistance_form && (
+                            <Button
+                              color="primary"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                getImageHandle({
+                                  path: uploadedFiles?.traffic_assistance_form,
+                                  url: "api/client/attachment",
+                                  showLoader: true,
+                                });
+                                toggleIsViewerOpen();
+                              }}
+                            >
+                              <i className="mdi mdi-eye"></i>
+                            </Button>
+                          )}
+                        </div>
+                      </FormGroup>
+
                       {/* Route Plan - Fixed */}
                       <FormGroup>
                         <Label>Route Plan (CTTMD Approved)</Label>
@@ -540,6 +593,7 @@ function UseOfGovernmentPropertyModal({
                           )}
                         </div>
                       </FormGroup>
+
                     </Col>
                   </Row>
                 </Form>
@@ -579,6 +633,7 @@ function UseOfGovernmentPropertyModal({
                 event_time_to: true,
                 request_letter: true,
                 route_plan: true,
+                traffic_assistance_form: true,
               });
 
               if (Object.keys(errors).length > 0) {

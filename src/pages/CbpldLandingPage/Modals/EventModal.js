@@ -150,6 +150,7 @@ function EventModal({
     request_letter: isUpdate ? fileValidationOptional : fileValidationRequired,
     route_plan: fileValidationOptional,
     sworn_statement: fileValidationOptional, // Always optional
+    traffic_assistance_form: fileValidationOptional,
   });
 
   return (
@@ -208,6 +209,7 @@ function EventModal({
               request_letter: null,
               route_plan: null,
               sworn_statement: null,
+              traffic_assistance_form: null,
               special_permit_application_id: specialPermitApplicationId,
             }}
             onSubmit={handleSubmit}
@@ -348,6 +350,11 @@ function EventModal({
                         required: !isUpdate,
                       },
                       {
+                        key: "traffic_assistance_form",
+                        label: "Traffic Assistance Form",
+                        required: false,
+                      },
+                      {
                         key: "route_plan",
                         label: "Route Plan (Approved)",
                         required: false,
@@ -458,6 +465,7 @@ function EventModal({
                 request_letter: true,
                 route_plan: true,
                 sworn_statement: true,
+                traffic_assistance_form: true,
               });
 
               // If there are errors, don't proceed

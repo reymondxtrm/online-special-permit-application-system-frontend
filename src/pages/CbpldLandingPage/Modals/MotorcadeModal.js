@@ -161,6 +161,8 @@ function MotorcadeModal({
     request_letter: isUpdate ? fileValidationOptional : fileValidationRequired,
 
     route_plan: isUpdate ? fileValidationOptional : fileValidationRequired,
+
+    traffic_assistance_form: fileValidationOptional,
   });
 
   return (
@@ -220,6 +222,7 @@ function MotorcadeModal({
               event_time_to: existingData.event_time_to || "",
               request_letter: null,
               route_plan: null,
+              traffic_assistance_form: null,
               or_no: existingData.or_no || "",
             }}
             onSubmit={handleSubmit}
@@ -429,6 +432,70 @@ function MotorcadeModal({
                 </FormGroup>
 
                 <FormGroup>
+                  <Label>Traffic Assistance Form</Label>
+                  <div className="d-flex gap-2 align-items-start">
+                    <div className="flex-grow-1">
+                      <Input
+                        type="file"
+                        name="traffic_assistance_form"
+                        accept="image/*,application/pdf"
+                        onChange={(e) => {
+                          handleFileChange(
+                            e,
+                            "traffic_assistance_form",
+                            2,
+                            props,
+                          );
+                        }}
+                        onBlur={() =>
+                          props.setFieldTouched(
+                            "traffic_assistance_form",
+                            true,
+                            true,
+                          )
+                        }
+                        disabled={isCompressing}
+                      />
+                      {compressionErrors[2] && (
+                        <div
+                          className="text-warning mt-1"
+                          style={{ fontSize: "0.875rem" }}
+                        >
+                          Compression error: {compressionErrors[2]}
+                        </div>
+                      )}
+                      {props.touched.traffic_assistance_form &&
+                      props.errors.traffic_assistance_form ? (
+                        <div
+                          className="text-danger mt-1"
+                          style={{ fontSize: "0.875rem" }}
+                        >
+                          {props.errors.traffic_assistance_form}
+                        </div>
+                      ) : null}
+                    </div>
+
+                    {isUpdate && uploadedFiles?.traffic_assistance_form && (
+                      <Button
+                        color="primary"
+                        size="sm"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          getImageHandle({
+                            path: uploadedFiles?.traffic_assistance_form,
+                            url: "api/client/attachment",
+                            showLoader: true,
+                          });
+                          toggleIsViewerOpen();
+                        }}
+                      >
+                        <i className="mdi mdi-eye"></i>
+                      </Button>
+                    )}
+                  </div>
+                </FormGroup>
+
+                <FormGroup>
                   <Label>
                     Route Plan (Approved by CTTMD){" "}
                     {!isUpdate && <span className="text-danger">*</span>}
@@ -484,6 +551,7 @@ function MotorcadeModal({
                     )}
                   </div>
                 </FormGroup>
+
               </Form>
             )}
           </Formik>
@@ -518,6 +586,7 @@ function MotorcadeModal({
                 event_time_to: true,
                 request_letter: true,
                 route_plan: true,
+                traffic_assistance_form: true,
               });
 
               // If there are errors, don't proceed

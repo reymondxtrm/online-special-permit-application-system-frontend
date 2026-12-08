@@ -161,6 +161,8 @@ function ParadeModal({
     request_letter: isUpdate ? fileValidationOptional : fileValidationRequired,
 
     route_plan: isUpdate ? fileValidationOptional : fileValidationRequired,
+
+    traffic_assistance_form: fileValidationOptional,
   });
 
   return (
@@ -220,6 +222,7 @@ function ParadeModal({
               event_time_to: existingData?.event_time_to || "",
               route_plan: null,
               request_letter: null,
+              traffic_assistance_form: null,
             }}
             onSubmit={handleSubmit}
           >
@@ -452,6 +455,83 @@ function ParadeModal({
                     <Row>
                       <Col>
                         <FormGroup>
+                          <Label for="traffic_assistance_form">
+                            Traffic Assistance Form
+                          </Label>
+                          <div className="d-flex gap-2 align-items-start">
+                            <div className="flex-grow-1">
+                              <Input
+                                id="traffic_assistance_form"
+                                type="file"
+                                name="traffic_assistance_form"
+                                accept="image/*,application/pdf"
+                                onChange={(e) => {
+                                  handleFileChange(
+                                    e,
+                                    "traffic_assistance_form",
+                                    2,
+                                    props,
+                                  );
+                                  props.setFieldTouched(
+                                    "traffic_assistance_form",
+                                    true,
+                                    true,
+                                  );
+                                }}
+                                onBlur={() =>
+                                  props.setFieldTouched(
+                                    "traffic_assistance_form",
+                                    true,
+                                    true,
+                                  )
+                                }
+                                disabled={isCompressing}
+                              />
+                              {compressionErrors[2] && (
+                                <div
+                                  className="text-warning mt-1"
+                                  style={{ fontSize: "0.875rem" }}
+                                >
+                                  Compression error: {compressionErrors[2]}
+                                </div>
+                              )}
+                              {props.touched.traffic_assistance_form &&
+                              props.errors.traffic_assistance_form ? (
+                                <div
+                                  className="text-danger mt-1"
+                                  style={{ fontSize: "0.875rem" }}
+                                >
+                                  {props.errors.traffic_assistance_form}
+                                </div>
+                              ) : null}
+                            </div>
+
+                            {isUpdate &&
+                              uploadedFiles?.traffic_assistance_form && (
+                                <Button
+                                  color="primary"
+                                  size="sm"
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    getImageHandle({
+                                      path: uploadedFiles?.traffic_assistance_form,
+                                      url: "api/client/attachment",
+                                      showLoader: true,
+                                    });
+                                    toggleIsViewerOpen();
+                                  }}
+                                >
+                                  <i className="mdi mdi-eye"></i>
+                                </Button>
+                              )}
+                          </div>
+                        </FormGroup>
+                      </Col>
+                    </Row>
+
+                    <Row>
+                      <Col>
+                        <FormGroup>
                           <Label for="route_plan">
                             Route Plan approved by CTTMD{" "}
                             {!isUpdate && (
@@ -521,6 +601,7 @@ function ParadeModal({
                         </FormGroup>
                       </Col>
                     </Row>
+
                   </Col>
                 </Row>
               </Form>
@@ -559,6 +640,7 @@ function ParadeModal({
                 event_time_to: true,
                 request_letter: true,
                 route_plan: true,
+                traffic_assistance_form: true,
               });
 
               // If there are errors, don't proceed

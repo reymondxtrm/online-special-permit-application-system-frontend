@@ -159,10 +159,11 @@
   justify-content: flex-start;
   padding: 0;
   background-color: white;
-  /* 2027 layout: grey + light-blue corner triangles (top-left, bottom-right).
+  /* 2027 layout: grey + light-blue corner triangles (top-left, bottom-right)
+     plus the pale green/purple/yellow swoosh.
      SVG polygons, not hard-stop linear-gradients: Chrome prints dark seams
      along gradient diagonals. Coordinates are % of the page. */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon points='0,0 35,0 0,12' fill='%23a8d8f0'/%3E%3Cpolygon points='0,0 15,0 0,13' fill='%239aa9b8'/%3E%3Cpolygon points='100,100 75,100 100,91' fill='%23a8d8f0'/%3E%3Cpolygon points='100,100 90,100 100,82' fill='%239aa9b8'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon points='0,0 35,0 0,12' fill='%23a8d8f0'/%3E%3Cpolygon points='0,0 15,0 0,13' fill='%239aa9b8'/%3E%3Cpolygon points='100,100 75,100 100,91' fill='%23a8d8f0'/%3E%3Cpolygon points='100,100 90,100 100,82' fill='%239aa9b8'/%3E%3Cg opacity='.85'%3E%3Cpath d='M0,45C20,30 50,18 67.9,23L62.4,27.6C50,24 25,30 0,45Z' fill='%23e8f2dc'/%3E%3Cpath d='M0,45C25,30 50,24 62.4,27.6L58.4,30.8C47,27 25,32 0,45Z' fill='%23ebe6ee'/%3E%3Cpath d='M0,45C25,32 47,27 58.4,30.8L57,32C46,29 26,33 0,45Z' fill='%23f4f6e0'/%3E%3Cpath d='M0,45C26,33 46,29 57,32L49.2,38.2C38,31 20,35 0,45Z' fill='%23f1f6e6'/%3E%3Cpath d='M67.9,23C66,42 57,64 3.2,99C9,94 20,85 30,77C50,62 60,40 62.4,27.6Z' fill='%23c6e6cc'/%3E%3Cpath d='M62.4,27.6C60,40 50,62 30,77C48,62 56,42 58.4,30.8Z' fill='%23d1c4dc'/%3E%3Cpath d='M58.4,30.8C56,42 48,62 30,77C46,62 54,44 57,32Z' fill='%23f0f3c0'/%3E%3Cpath d='M57,32L49.2,38.2C49,50 44,62 30,77C46,62 54,44 57,32Z' fill='%23e0edd2'/%3E%3C/g%3E%3C/svg%3E");
   background-size: 100% 100%;
   background-repeat: no-repeat;
   -webkit-print-color-adjust: exact;
