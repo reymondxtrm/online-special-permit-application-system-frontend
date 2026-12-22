@@ -44,24 +44,26 @@ const renderModal = async () => {
 const click = (el) => act(async () => fireEvent.click(el));
 const exemptedBox = () => screen.getByRole("checkbox", { name: "Exempted" });
 
-const pickOption = async (inputIndex, label) => {
-  const selects = screen.getAllByText("Select...");
-  fireEvent.keyDown(selects[inputIndex], { key: "ArrowDown" });
+const pickOption = async (placeholder, label) => {
+  fireEvent.keyDown(screen.getByText(placeholder), { key: "ArrowDown" });
   await click(await screen.findByText(label));
 };
 
 const fillRequired = async () => {
-  await pickOption(0, "Local Employment");
+  await pickOption("Select a purpose", "Local Employment");
   const pdf = new File(["x"], "doc.pdf", { type: "application/pdf" });
   for (const name of [
-    "police_clearance",
-    "community_tax_certificate",
-    "barangay_clearance",
-    "fiscal_clearance",
-    "court_clearance",
+    "Police Clearance",
+    "Community Tax Certificate",
+    "Barangay Clearance",
+    "Fiscal Clearance",
+    "Court Clearance",
   ]) {
+    const row = screen
+      .getByRole("button", { name: `Upload ${name}` })
+      .closest(".pf-doc-row");
     await act(async () => {
-      fireEvent.change(document.querySelector(`input[name=${name}]`), {
+      fireEvent.change(row.querySelector("input[type=file]"), {
         target: { files: [pdf] },
       });
     });
@@ -70,7 +72,7 @@ const fillRequired = async () => {
   await click(screen.getAllByRole("checkbox").at(-1));
 };
 
-const submit = () => click(screen.getByRole("button", { name: "Submit" }));
+const submit = () => click(screen.getByRole("button", { name: "Submit request" }));
 
 beforeEach(() => {
   mockSubmit.mockReset();
@@ -97,12 +99,12 @@ describe("GoodMoralModal exemption toggle", () => {
     mockGet([{ id: 9, name: "Senior Citizen" }]);
     await renderModal();
     await click(exemptedBox());
-    await pickOption(1, "Senior Citizen");
-    expect(screen.getByText(/Upload Image as Proof/)).toBeInTheDocument();
+    await pickOption("Select...", "Senior Citizen");
+    expect(screen.getByText(/Proof of exemption/)).toBeInTheDocument();
     await click(exemptedBox());
     await click(exemptedBox());
     expect(screen.queryByText("Senior Citizen")).toBeNull();
-    expect(screen.queryByText(/Upload Image as Proof/)).toBeNull();
+    expect(screen.queryByText(/Proof of exemption/)).toBeNull();
   });
 
   it("blocks submit when Exempted is checked without a case", async () => {
