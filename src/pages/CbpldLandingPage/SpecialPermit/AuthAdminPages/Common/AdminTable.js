@@ -55,7 +55,7 @@ import UpdateEventModal from "../Modals/UpdateEventModal";
 import UpdateOrNumberModal from "../Modals/UpdateOrNumberModal";
 import ApplicationActivityModal from "../Modals/ApplicationActivityModal";
 
-const AdminTable = ({ applicationType, status, activeTab }) => {
+const AdminTable = ({ applicationType, status, activeTab, onReload }) => {
   const handleSubmit = useSubmit();
   const formikRef = useRef(null);
   const [isModalOpen, setIsModalOpen] = useState(false); // State for image viewer modal
@@ -395,7 +395,10 @@ const AdminTable = ({ applicationType, status, activeTab }) => {
           <Button
             color="primary"
             style={{ position: "absolute", right: "20px", top: "14px" }}
-            onClick={toggleRefresh}
+            onClick={() => {
+              toggleRefresh();
+              onReload?.();
+            }}
           >
             <i className="mdi mdi-reload me-2 fs-5" />
             Reload
@@ -842,7 +845,7 @@ const AdminTable = ({ applicationType, status, activeTab }) => {
                             <DropdownToggle
                               caret
                               color="primary"
-                              disabled={application.disable}
+                              disabled={!!application.disable}
                             >
                               Actions
                             </DropdownToggle>

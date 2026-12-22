@@ -113,6 +113,8 @@ const ForSignature = () => {
     };
   }, []);
 
+  const [countsReload, setCountsReload] = useState(0);
+  const reloadCounts = () => setCountsReload((n) => n + 1);
   useEffect(() => {
     const fetchInitialCounts = async () => {
       try {
@@ -137,7 +139,7 @@ const ForSignature = () => {
       }
     };
     fetchInitialCounts();
-  }, []);
+  }, [countsReload]);
   return (
     <React.Fragment>
       <div className="page-content">
@@ -206,6 +208,7 @@ const ForSignature = () => {
                     >
                       {activeTab === "mayors_permit" ? (
                         <AdminTable
+                          onReload={reloadCounts}
                           status={"for_signature"}
                           activeTab={activeTab}
                           applicationType={"mayors_permit"}
@@ -227,6 +230,7 @@ const ForSignature = () => {
                     >
                       {activeTab === "good_moral" ? (
                         <AdminTable
+                          onReload={reloadCounts}
                           status={"for_signature"}
                           activeTab={activeTab}
                           applicationType={"good_moral"}
@@ -248,6 +252,7 @@ const ForSignature = () => {
                     >
                       {activeTab === "event" ? (
                         <AdminTable
+                          onReload={reloadCounts}
                           status={"for_signature"}
                           activeTab={activeTab}
                           applicationType={"event"}
@@ -269,6 +274,7 @@ const ForSignature = () => {
                     >
                       {activeTab === "motorcade" ? (
                         <AdminTable
+                          onReload={reloadCounts}
                           status={"for_signature"}
                           activeTab={activeTab}
                           applicationType={"motorcade"}
@@ -290,6 +296,7 @@ const ForSignature = () => {
                     >
                       {activeTab === "parade" ? (
                         <AdminTable
+                          onReload={reloadCounts}
                           status={"for_signature"}
                           activeTab={activeTab}
                           applicationType={"parade"}
@@ -312,6 +319,7 @@ const ForSignature = () => {
                     >
                       {activeTab === "recorrida" ? (
                         <AdminTable
+                          onReload={reloadCounts}
                           status={"for_signature"}
                           activeTab={activeTab}
                           applicationType={"recorrida"}
@@ -333,6 +341,7 @@ const ForSignature = () => {
                     >
                       {activeTab === "use_of_government_property" ? (
                         <AdminTable
+                          onReload={reloadCounts}
                           status={"for_signature"}
                           activeTab={activeTab}
                           applicationType={"use_of_government_property"}

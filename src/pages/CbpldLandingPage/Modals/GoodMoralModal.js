@@ -22,6 +22,29 @@ import * as Yup from "yup";
 import useGetImage from "hooks/Common/useGetImage";
 import ImageViewer from "react-simple-image-viewer";
 import useImageCompressor from "hooks/Common/useImageCompressor";
+import {
+  PermitModalHeader,
+  DocumentProgress,
+  FormSection,
+  DocumentList,
+  DocumentRow,
+  DeclarationBox,
+  PermitModalFooter,
+  countProvided,
+} from "./PermitForm";
+
+// index = slot in useImageCompressor's error/file arrays (0 is exemption_proof)
+const REQUIRED_DOCS = [
+  { name: "police_clearance", label: "Police Clearance", index: 1 },
+  {
+    name: "community_tax_certificate",
+    label: "Community Tax Certificate",
+    index: 2,
+  },
+  { name: "barangay_clearance", label: "Barangay Clearance", index: 3 },
+  { name: "fiscal_clearance", label: "Fiscal Clearance", index: 4 },
+  { name: "court_clearance", label: "Court Clearance", index: 5 },
+];
 
 function GoodMoralModal({
   openModal,
@@ -34,7 +57,6 @@ function GoodMoralModal({
   const formikRef = useRef(null);
   const [purposeOptions, setpurposeOptions] = useState([]);
   const [otherPurpose, setotherPurpose] = useState(false);
-  const [employmentPurpose, setemploymentPurpose] = useState(false);
   const [discountOptions, setdiscountOptions] = useState([]);
   const [proceed, setIsProceed] = useState(false);
   const [uploadedFiles, setUploadedFiles] = useState({});
@@ -46,6 +68,7 @@ function GoodMoralModal({
     isCompressing,
     errors: compressionErrors,
     handleImageChange,
+    removeImage,
   } = useImageCompressor({
     maxSizeMB: 2,
     maxWidthOrHeight: 1920,
@@ -68,7 +91,7 @@ function GoodMoralModal({
           },
           (error) => {
             console.log(error);
-          },
+          }
         );
     }
   }, [openModal]);
@@ -89,12 +112,12 @@ function GoodMoralModal({
         } else {
           purposeValue =
             purposeOptions?.find(
-              (item) => item.value === data?.application_purpose?.id,
+              (item) => item.value === data?.application_purpose?.id
             ) || null;
         }
         const exemptionCaseValue =
           discountOptions?.find(
-            (opt) => opt.value === data?.permitApplicationExemption?.id,
+            (opt) => opt.value === data?.permitApplicationExemption?.id
           ) || null;
 
         setExistingData({
@@ -102,6 +125,7 @@ function GoodMoralModal({
           other_purpose: otherPurposeValue,
           hasExemptionCase: !!data?.permitApplicationExemption,
           exemptionCase: exemptionCaseValue,
+          exemptionAttachment: data?.exemption_attachment || null,
         });
 
         setUploadedFiles(data?.uploaded_files || {});
@@ -119,7 +143,6 @@ function GoodMoralModal({
     if (!openModal) {
       setpurposeOptions([]);
       setotherPurpose(false);
-      setemploymentPurpose(false);
       setdiscountOptions([]);
 
       if (formikRef.current) {
@@ -148,14 +171,13 @@ function GoodMoralModal({
           },
           (error) => {
             console.log(error);
-          },
+          }
         );
     }
-  }, [openModal, employmentPurpose]);
+  }, [openModal]);
 
   useEffect(() => {
     setotherPurpose(Boolean(existingData?.other_purpose));
-    setemploymentPurpose(Boolean(existingData?.hasExemptionCase));
   }, [existingData]);
 
   const handleFileChange = async (e, fieldName, index, props) => {
@@ -165,11 +187,11 @@ function GoodMoralModal({
       const compressed = await handleImageChange(e, index);
       if (compressed) {
         props.setFieldValue(fieldName, compressed);
-        props.setFieldTouched(fieldName, true, true);
+        props.setFieldTouched(fieldName, true, false);
       }
     } else {
       props.setFieldValue(fieldName, file);
-      props.setFieldTouched(fieldName, true, true);
+      props.setFieldTouched(fieldName, true, false);
     }
   };
 
@@ -202,7 +224,7 @@ function GoodMoralModal({
     .test(
       "fileFormat",
       "Only image and Pdf files are allowed",
-      (value) => !value || SUPPORTED_IMAGE_FORMATS.includes(value.type),
+      (value) => !value || SUPPORTED_IMAGE_FORMATS.includes(value.type)
     );
 
   const fileValidationRequired = Yup.mixed()
@@ -210,7 +232,7 @@ function GoodMoralModal({
     .test(
       "fileFormat",
       "Only image and Pdf files are allowed",
-      (value) => value && SUPPORTED_IMAGE_FORMATS.includes(value.type),
+      (value) => value && SUPPORTED_IMAGE_FORMATS.includes(value.type)
     );
 
   const validationSchema = Yup.object().shape({
@@ -222,9 +244,21 @@ function GoodMoralModal({
       otherwise: (schema) => schema.notRequired(),
     }),
 
-    exemption_proof: Yup.mixed().when("exemption", {
-      is: (exemption) => Boolean(exemption?.value),
-      then: () => (isUpdate ? fileValidationOptional : fileValidationRequired),
+    exemption: Yup.object()
+      .nullable()
+      .when("is_exempted", {
+        is: true,
+        then: (schema) => schema.required("Exempted case is required"),
+        otherwise: (schema) => schema.notRequired(),
+      }),
+
+    // proof is optional only when an exemption (with its proof) is already saved
+    exemption_proof: Yup.mixed().when("is_exempted", {
+      is: true,
+      then: () =>
+        existingData?.hasExemptionCase
+          ? fileValidationOptional
+          : fileValidationRequired,
       otherwise: (schema) => schema.notRequired(),
     }),
 
@@ -242,6 +276,38 @@ function GoodMoralModal({
       : fileValidationRequired,
     court_clearance: isUpdate ? fileValidationOptional : fileValidationRequired,
   });
+
+  const viewExisting = (path) => {
+    getImageHandle({
+      path,
+      url: "api/client/attachment",
+      showLoader: true,
+    });
+    toggleIsViewerOpen();
+  };
+
+  const renderDocRow = (
+    props,
+    { name, label, hint, index, accept, existingPath = uploadedFiles?.[name] }
+  ) => (
+    <DocumentRow
+      key={name}
+      label={label}
+      hint={hint}
+      accept={accept}
+      file={props.values[name]}
+      hasExisting={isUpdate && existingPath}
+      disabled={isCompressing}
+      warning={compressionErrors[index]}
+      error={props.touched[name] && props.errors[name]}
+      onSelect={(e) => handleFileChange(e, name, index, props)}
+      onRemove={() => {
+        removeImage(index);
+        props.setFieldValue(name, null);
+      }}
+      onView={() => viewExisting(existingPath)}
+    />
+  );
 
   return (
     <React.Fragment>
@@ -263,703 +329,347 @@ function GoodMoralModal({
         toggle={toggleModal}
         fade={true}
         backdrop="static"
-        size="m"
-        className="modal-dialog-centered"
-        style={{ overflowY: "auto" }}
+        className="modal-dialog-centered pf-dialog"
+        modalClassName="pf-modal"
         unmountOnClose
       >
-        <ModalHeader toggle={toggleModal}>
-          <p
-            style={{
-              fontWeight: "bold",
-              letterSpacing: ".2rem",
-              fontSize: "18pt",
-              margin: "0",
-              padding: "0",
-              color: "#368be0",
-            }}
-          >
-            {isUpdate ? "UPDATE GOOD MORAL" : "GOOD MORAL"}
-          </p>
-        </ModalHeader>
-        <ModalBody style={{ overflowX: "auto" }}>
-          <Formik
-            innerRef={formikRef}
-            enableReinitialize
-            validateOnChange={true}
-            validateOnBlur={true}
-            validationSchema={validationSchema}
-            initialValues={{
-              type: "good_moral",
-              purpose: existingData?.purpose || null,
-              exemption: existingData?.exemptionCase || null,
-              other_purpose: existingData?.other_purpose || "",
-              police_clearance: null,
-              community_tax_certificate: null,
-              barangay_clearance: null,
-              fiscal_clearance: null,
-              exemption_proof: null,
-              court_clearance: null,
-            }}
-            onSubmit={handleSubmit}
-          >
-            {(props) => (
-              <Form>
-                <Row>
-                  <Col>
-                    <Row>
-                      <Col md={12}>
-                        <FormGroup>
-                          <Label>
-                            Purpose <span className="text-danger">*</span>
-                          </Label>
-                          <div
-                            className={
-                              props.touched.purpose && props.errors.purpose
-                                ? "is-invalid"
-                                : ""
-                            }
-                          >
-                            <Select
-                              isClearable
-                              name="purpose"
-                              value={props.values.purpose}
-                              options={purposeOptions}
-                              onChange={(selectedOption) => {
-                                setotherPurpose(
-                                  selectedOption?.label === "Others",
-                                );
-                                setemploymentPurpose(
-                                  selectedOption?.label === "Local Employment",
-                                );
+        <PermitModalHeader
+          icon="mdi-account-check-outline"
+          eyebrow={isUpdate ? "Update request" : "Certificate request"}
+          title="Good Moral Certificate"
+          description="Choose a purpose and upload your clearances. We'll review them before issuing the certificate."
+          toggle={toggleModal}
+        />
+        <Formik
+          innerRef={formikRef}
+          enableReinitialize
+          validateOnChange={true}
+          validateOnBlur={true}
+          validationSchema={validationSchema}
+          initialValues={{
+            type: "good_moral",
+            purpose: existingData?.purpose || null,
+            is_exempted: Boolean(existingData?.hasExemptionCase),
+            exemption: existingData?.exemptionCase || null,
+            other_purpose: existingData?.other_purpose || "",
+            police_clearance: null,
+            community_tax_certificate: null,
+            barangay_clearance: null,
+            fiscal_clearance: null,
+            exemption_proof: null,
+            court_clearance: null,
+          }}
+          onSubmit={handleSubmit}
+        >
+          {(props) => {
+            const requiredNames = REQUIRED_DOCS.map((d) => d.name);
+            const provided = countProvided(
+              requiredNames,
+              props.values,
+              isUpdate ? uploadedFiles : null
+            );
+            const missingDocs = requiredNames.length - provided;
+            const missing = [
+              !props.values.purpose && "a purpose",
+              otherPurpose &&
+                !props.values.other_purpose?.trim() &&
+                "the other purpose",
+              props.values.is_exempted &&
+                !props.values.exemption &&
+                "the exempted case",
+              props.values.is_exempted &&
+                !existingData?.hasExemptionCase &&
+                !props.values.exemption_proof &&
+                "the exemption proof",
+              missingDocs > 0 &&
+                `${missingDocs} clearance${missingDocs > 1 ? "s" : ""}`,
+              !proceed && "the declaration",
+            ].filter(Boolean);
 
-                                props.setValues({
-                                  ...props.values,
-                                  purpose: selectedOption || null,
-                                  exemption_proof: null,
-                                  exemption: null,
-                                });
-                              }}
-                              onBlur={() =>
-                                props.setFieldTouched("purpose", true)
-                              }
-                            />
-                          </div>
-                          {props.touched.purpose && props.errors.purpose && (
-                            <FormFeedback className="d-block">
-                              {props.errors.purpose}
-                            </FormFeedback>
-                          )}
-                        </FormGroup>
-                      </Col>
-                    </Row>
+            return (
+              <>
+                <ModalBody>
+                  <Form>
+                    <DocumentProgress
+                      uploaded={provided}
+                      total={requiredNames.length}
+                    />
+
+                    <FormGroup className="mb-4">
+                      <Label className="pf-label">
+                        Purpose <span className="text-danger">*</span>
+                      </Label>
+                      <div
+                        className={
+                          props.touched.purpose && props.errors.purpose
+                            ? "is-invalid"
+                            : ""
+                        }
+                      >
+                        <Select
+                          isClearable
+                          name="purpose"
+                          value={props.values.purpose}
+                          options={purposeOptions}
+                          placeholder="Select a purpose"
+                          onChange={(selectedOption) => {
+                            setotherPurpose(selectedOption?.label === "Others");
+
+                            props.setValues({
+                              ...props.values,
+                              purpose: selectedOption || null,
+                              is_exempted: false,
+                              exemption_proof: null,
+                              exemption: null,
+                            });
+                          }}
+                          onBlur={() => props.setFieldTouched("purpose", true)}
+                        />
+                      </div>
+                      {props.touched.purpose && props.errors.purpose && (
+                        <FormFeedback className="d-block">
+                          {props.errors.purpose}
+                        </FormFeedback>
+                      )}
+                    </FormGroup>
 
                     {otherPurpose && (
-                      <Row>
-                        <Col md={12}>
-                          <FormGroup>
-                            <Label>
-                              Specify Other Purpose{" "}
-                              <span className="text-danger">*</span>
-                            </Label>
-                            <Input
-                              type="text"
-                              name="other_purpose"
-                              value={props.values.other_purpose}
-                              onChange={props.handleChange}
-                              onBlur={props.handleBlur}
-                              invalid={
-                                props.touched.other_purpose &&
-                                Boolean(props.errors.other_purpose)
-                              }
-                            />
-                            <FormFeedback>
-                              {props.errors.other_purpose}
-                            </FormFeedback>
-                          </FormGroup>
-                        </Col>
-                      </Row>
+                      <FormGroup className="mb-4">
+                        <Label className="pf-label">
+                          Specify Other Purpose{" "}
+                          <span className="text-danger">*</span>
+                        </Label>
+                        <Input
+                          type="text"
+                          name="other_purpose"
+                          placeholder="Enter other purpose"
+                          value={props.values.other_purpose}
+                          onChange={props.handleChange}
+                          onBlur={props.handleBlur}
+                          invalid={
+                            props.touched.other_purpose &&
+                            Boolean(props.errors.other_purpose)
+                          }
+                        />
+                        <FormFeedback>
+                          {props.errors.other_purpose}
+                        </FormFeedback>
+                      </FormGroup>
                     )}
 
                     {discountOptions && discountOptions?.length > 0 ? (
-                      <>
+                      <div
+                        className="rounded-3 p-3 mb-4"
+                        style={{
+                          border: `1px solid ${
+                            props.values.is_exempted ? "#93c5fd" : "#e2e8f0"
+                          }`,
+                          backgroundColor: props.values.is_exempted
+                            ? "#eff6ff"
+                            : "#f8fafc",
+                          transition: "all .15s ease",
+                        }}
+                      >
                         <Row>
                           <Col>
-                            <FormGroup>
-                              <Label>
-                                Exempted Cases{" "}
-                                {/* <span className="text-danger">*</span> */}
-                              </Label>
-                              <div
-                                className={
-                                  props.touched.exemption &&
-                                  props.errors.exemption
-                                    ? "is-invalid"
-                                    : ""
+                            <FormGroup noMargin={!props.values.is_exempted}>
+                              {/* button instead of a native checkbox: mouse clicks
+                                  on native checkboxes don't reach them in this app (same as AmountModal) */}
+                              <Button
+                                id="is_exempted"
+                                type="button"
+                                role="checkbox"
+                                aria-checked={props.values.is_exempted}
+                                color="link"
+                                className="p-0 d-inline-flex align-items-center gap-1 fw-semibold text-decoration-none text-dark shadow-none"
+                                onClick={() =>
+                                  props.setValues({
+                                    ...props.values,
+                                    is_exempted: !props.values.is_exempted,
+                                    exemption: null,
+                                    exemption_proof: null,
+                                  })
                                 }
                               >
-                                <Select
-                                  isClearable
-                                  name="exemption"
-                                  value={props.values.exemption}
-                                  options={discountOptions}
-                                  onChange={(opt) =>
-                                    props.setFieldValue(
-                                      "exemption",
-                                      opt || null,
-                                    )
-                                  }
-                                  onBlur={() =>
-                                    props.setFieldTouched("exemption", true)
-                                  }
+                                <i
+                                  className={`mdi ${
+                                    props.values.is_exempted
+                                      ? "mdi-checkbox-marked text-primary"
+                                      : "mdi-checkbox-blank-outline text-secondary"
+                                  } font-size-18`}
                                 />
-                              </div>
-                              {props.touched.exemption &&
-                                props.errors.exemption && (
-                                  <FormFeedback className="d-block">
-                                    {props.errors.exemption}
-                                  </FormFeedback>
-                                )}
+                                Exempted
+                              </Button>
                             </FormGroup>
                           </Col>
                         </Row>
-                        {props?.values?.exemption && (
+                        {props.values.is_exempted && (
                           <Row>
                             <Col>
-                              <FormGroup>
+                              <FormGroup noMargin={!props.values.exemption}>
                                 <Label>
-                                  Attachment (Upload Image as Proof for
-                                  Exemption){" "}
-                                  {/* {(!isUpdate || Boolean(exemption?.value)) && (
+                                  Exempted Cases{" "}
                                   <span className="text-danger">*</span>
-                                )} */}
                                 </Label>
-                                <div className="d-flex gap-2 align-items-start">
-                                  <div className="flex-grow-1">
-                                    <Input
-                                      type="file"
-                                      name="exemption_proof"
-                                      accept="image/*"
-                                      onChange={(e) =>
-                                        handleFileChange(
-                                          e,
-                                          "exemption_proof",
-                                          0,
-                                          props,
-                                        )
-                                      }
-                                      onBlur={() =>
-                                        props.setFieldTouched(
-                                          "exemption_proof",
-                                          true,
-                                          true,
-                                        )
-                                      }
-                                      disabled={isCompressing}
-                                    />
-                                    {compressionErrors[0] && (
-                                      <div
-                                        className="text-warning mt-1"
-                                        style={{ fontSize: "0.875rem" }}
-                                      >
-                                        Compression error:{" "}
-                                        {compressionErrors[0]}
-                                      </div>
-                                    )}
-                                    {props.touched.exemption_proof &&
-                                    props.errors.exemption_proof ? (
-                                      <div
-                                        className="text-danger mt-1"
-                                        style={{ fontSize: "0.875rem" }}
-                                      >
-                                        {props.errors.exemption_proof}
-                                      </div>
-                                    ) : null}
-                                  </div>
-                                  {isUpdate && uploadedFiles?.exemption_proof && (
-                                    <Button
-                                      color="primary"
-                                      size="sm"
-                                      onClick={(e) => {
-                                        e.preventDefault();
-                                        getImageHandle({
-                                          path: uploadedFiles?.exemption_proof,
-                                          url: "api/client/attachment",
-                                          showLoader: true,
-                                        });
-                                        toggleIsViewerOpen();
-                                      }}
-                                    >
-                                      <i className="mdi mdi-eye"></i>
-                                    </Button>
-                                  )}
+                                <div
+                                  className={
+                                    props.touched.exemption &&
+                                    props.errors.exemption
+                                      ? "is-invalid"
+                                      : ""
+                                  }
+                                >
+                                  <Select
+                                    isClearable
+                                    name="exemption"
+                                    value={props.values.exemption}
+                                    options={discountOptions}
+                                    onChange={(opt) =>
+                                      props.setFieldValue(
+                                        "exemption",
+                                        opt || null
+                                      )
+                                    }
+                                    onBlur={() =>
+                                      props.setFieldTouched("exemption", true)
+                                    }
+                                  />
                                 </div>
+                                {props.touched.exemption &&
+                                  props.errors.exemption && (
+                                    <FormFeedback className="d-block">
+                                      {props.errors.exemption}
+                                    </FormFeedback>
+                                  )}
                               </FormGroup>
                             </Col>
                           </Row>
                         )}
-                      </>
+                        {props.values.is_exempted && props?.values?.exemption && (
+                          <div className="mt-3">
+                            <Label className="pf-label">
+                              Proof of exemption{" "}
+                              {!existingData?.hasExemptionCase && (
+                                <span className="text-danger">*</span>
+                              )}
+                            </Label>
+                            <DocumentList>
+                              {renderDocRow(props, {
+                                name: "exemption_proof",
+                                label: "Exemption proof",
+                                hint: "Upload an image as proof for exemption",
+                                accept: "image/*",
+                                index: 0,
+                                existingPath: existingData?.exemptionAttachment,
+                              })}
+                            </DocumentList>
+                          </div>
+                        )}
+                      </div>
                     ) : null}
 
-                    <Row>
-                      <Col>
-                        <FormGroup>
-                          <Label>
-                            Police Clearance{" "}
-                            {!isUpdate && (
-                              <span className="text-danger">*</span>
-                            )}
-                          </Label>
-                          <div className="d-flex gap-2 align-items-start">
-                            <div className="flex-grow-1">
-                              <Input
-                                type="file"
-                                name="police_clearance"
-                                accept="image/*,application/pdf"
-                                onChange={(e) =>
-                                  handleFileChange(
-                                    e,
-                                    "police_clearance",
-                                    1,
-                                    props,
-                                  )
-                                }
-                                onBlur={() =>
-                                  props.setFieldTouched(
-                                    "police_clearance",
-                                    true,
-                                    true,
-                                  )
-                                }
-                                disabled={isCompressing}
-                              />
-                              {compressionErrors[1] && (
-                                <div
-                                  className="text-warning mt-1"
-                                  style={{ fontSize: "0.875rem" }}
-                                >
-                                  Compression error: {compressionErrors[1]}
-                                </div>
-                              )}
-                              {props.touched.police_clearance &&
-                              props.errors.police_clearance ? (
-                                <div
-                                  className="text-danger mt-1"
-                                  style={{ fontSize: "0.875rem" }}
-                                >
-                                  {props.errors.police_clearance}
-                                </div>
-                              ) : null}
-                            </div>
-                            {isUpdate && uploadedFiles?.police_clearance && (
-                              <Button
-                                color="primary"
-                                size="sm"
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  getImageHandle({
-                                    path: uploadedFiles?.police_clearance,
-                                    url: "api/client/attachment",
-                                    showLoader: true,
-                                  });
-                                  toggleIsViewerOpen();
-                                }}
-                              >
-                                <i className="mdi mdi-eye"></i>
-                              </Button>
-                            )}
-                          </div>
-                        </FormGroup>
-                      </Col>
-                    </Row>
+                    <FormSection
+                      title="Clearances"
+                      required={!isUpdate}
+                      hint="PDF, JPG or PNG"
+                    >
+                      <DocumentList>
+                        {REQUIRED_DOCS.map((doc) => renderDocRow(props, doc))}
+                      </DocumentList>
+                    </FormSection>
+                  </Form>
 
-                    {/* Community Tax Certificate */}
-                    <Row>
-                      <Col>
-                        <FormGroup>
-                          <Label>
-                            Community Tax Certificate{" "}
-                            {!isUpdate && (
-                              <span className="text-danger">*</span>
-                            )}
-                          </Label>
-                          <div className="d-flex gap-2 align-items-start">
-                            <div className="flex-grow-1">
-                              <Input
-                                type="file"
-                                name="community_tax_certificate"
-                                accept="image/*,application/pdf"
-                                onChange={(e) =>
-                                  handleFileChange(
-                                    e,
-                                    "community_tax_certificate",
-                                    2,
-                                    props,
-                                  )
-                                }
-                                onBlur={() =>
-                                  props.setFieldTouched(
-                                    "community_tax_certificate",
-                                    true,
-                                    true,
-                                  )
-                                }
-                                disabled={isCompressing}
-                              />
-                              {compressionErrors[2] && (
-                                <div
-                                  className="text-warning mt-1"
-                                  style={{ fontSize: "0.875rem" }}
-                                >
-                                  Compression error: {compressionErrors[2]}
-                                </div>
-                              )}
-                              {props.touched.community_tax_certificate &&
-                              props.errors.community_tax_certificate ? (
-                                <div
-                                  className="text-danger mt-1"
-                                  style={{ fontSize: "0.875rem" }}
-                                >
-                                  {props.errors.community_tax_certificate}
-                                </div>
-                              ) : null}
-                            </div>
-                            {isUpdate &&
-                              uploadedFiles?.community_tax_certificate && (
-                                <Button
-                                  color="primary"
-                                  size="sm"
-                                  onClick={(e) => {
-                                    e.preventDefault();
-                                    getImageHandle({
-                                      path: uploadedFiles?.community_tax_certificate,
-                                      url: "api/client/attachment",
-                                      showLoader: true,
-                                    });
-                                    toggleIsViewerOpen();
-                                  }}
-                                >
-                                  <i className="mdi mdi-eye"></i>
-                                </Button>
-                              )}
-                          </div>
-                        </FormGroup>
-                      </Col>
-                    </Row>
+                  <DeclarationBox checked={proceed} onChange={setIsProceed} />
+                </ModalBody>
+                <PermitModalFooter
+                  missing={missing}
+                  onCancel={toggleModal}
+                  submitDisabled={!proceed || isCompressing}
+                  submitLabel={
+                    isCompressing
+                      ? "Compressing..."
+                      : isUpdate
+                      ? "Update request"
+                      : "Submit request"
+                  }
+                  onSubmit={async () => {
+                    const errors = await formikRef.current?.validateForm();
 
-                    {/* Barangay Clearance */}
-                    <Row>
-                      <Col>
-                        <FormGroup>
-                          <Label>
-                            Barangay Clearance (As proof of Residency){" "}
-                            {!isUpdate && (
-                              <span className="text-danger">*</span>
-                            )}
-                          </Label>
-                          <div className="d-flex gap-2 align-items-start">
-                            <div className="flex-grow-1">
-                              <Input
-                                type="file"
-                                name="barangay_clearance"
-                                accept="image/*,application/pdf"
-                                onChange={(e) =>
-                                  handleFileChange(
-                                    e,
-                                    "barangay_clearance",
-                                    3,
-                                    props,
-                                  )
-                                }
-                                onBlur={() =>
-                                  props.setFieldTouched(
-                                    "barangay_clearance",
-                                    true,
-                                    true,
-                                  )
-                                }
-                                disabled={isCompressing}
-                              />
-                              {compressionErrors[3] && (
-                                <div
-                                  className="text-warning mt-1"
-                                  style={{ fontSize: "0.875rem" }}
-                                >
-                                  Compression error: {compressionErrors[3]}
-                                </div>
-                              )}
-                              {props.touched.barangay_clearance &&
-                              props.errors.barangay_clearance ? (
-                                <div
-                                  className="text-danger mt-1"
-                                  style={{ fontSize: "0.875rem" }}
-                                >
-                                  {props.errors.barangay_clearance}
-                                </div>
-                              ) : null}
-                            </div>
-                            {isUpdate && uploadedFiles?.barangay_clearance && (
-                              <Button
-                                color="primary"
-                                size="sm"
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  getImageHandle({
-                                    path: uploadedFiles?.barangay_clearance,
-                                    url: "api/client/attachment",
-                                    showLoader: true,
-                                  });
-                                  toggleIsViewerOpen();
-                                }}
-                              >
-                                <i className="mdi mdi-eye"></i>
-                              </Button>
-                            )}
-                          </div>
-                        </FormGroup>
-                      </Col>
-                    </Row>
+                    formikRef.current?.setTouched({
+                      purpose: true,
+                      other_purpose: true,
+                      is_exempted: true,
+                      exemption: true,
+                      exemption_proof: true,
+                      police_clearance: true,
+                      community_tax_certificate: true,
+                      barangay_clearance: true,
+                      fiscal_clearance: true,
+                      court_clearance: true,
+                    });
 
-                    {/* Fiscal Clearance */}
-                    <Row>
-                      <Col>
-                        <FormGroup>
-                          <Label>
-                            Fiscal Clearance{" "}
-                            {!isUpdate && (
-                              <span className="text-danger">*</span>
-                            )}
-                          </Label>
-                          <div className="d-flex gap-2 align-items-start">
-                            <div className="flex-grow-1">
-                              <Input
-                                type="file"
-                                name="fiscal_clearance"
-                                accept="image/*,application/pdf"
-                                onChange={(e) =>
-                                  handleFileChange(
-                                    e,
-                                    "fiscal_clearance",
-                                    4,
-                                    props,
-                                  )
-                                }
-                                onBlur={() =>
-                                  props.setFieldTouched(
-                                    "fiscal_clearance",
-                                    true,
-                                    true,
-                                  )
-                                }
-                                disabled={isCompressing}
-                              />
-                              {compressionErrors[4] && (
-                                <div
-                                  className="text-warning mt-1"
-                                  style={{ fontSize: "0.875rem" }}
-                                >
-                                  Compression error: {compressionErrors[4]}
-                                </div>
-                              )}
-                              {props.touched.fiscal_clearance &&
-                              props.errors.fiscal_clearance ? (
-                                <div
-                                  className="text-danger mt-1"
-                                  style={{ fontSize: "0.875rem" }}
-                                >
-                                  {props.errors.fiscal_clearance}
-                                </div>
-                              ) : null}
-                            </div>
-                            {isUpdate && uploadedFiles?.fiscal_clearance && (
-                              <Button
-                                color="primary"
-                                size="sm"
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  getImageHandle({
-                                    path: uploadedFiles?.fiscal_clearance,
-                                    url: "api/client/attachment",
-                                    showLoader: true,
-                                  });
-                                  toggleIsViewerOpen();
-                                }}
-                              >
-                                <i className="mdi mdi-eye"></i>
-                              </Button>
-                            )}
-                          </div>
-                        </FormGroup>
-                      </Col>
-                    </Row>
+                    if (errors && Object.keys(errors).length > 0) {
+                      console.log("Validation errors:", errors);
+                      return;
+                    }
 
-                    {/* Court Clearance */}
-                    <Row>
-                      <Col>
-                        <FormGroup>
-                          <Label>
-                            Court Clearance{" "}
-                            {!isUpdate && (
-                              <span className="text-danger">*</span>
-                            )}
-                          </Label>
-                          <div className="d-flex gap-2 align-items-start">
-                            <div className="flex-grow-1">
-                              <Input
-                                type="file"
-                                name="court_clearance"
-                                accept="image/*,application/pdf"
-                                onChange={(e) =>
-                                  handleFileChange(
-                                    e,
-                                    "court_clearance",
-                                    5,
-                                    props,
-                                  )
-                                }
-                                onBlur={() =>
-                                  props.setFieldTouched(
-                                    "court_clearance",
-                                    true,
-                                    true,
-                                  )
-                                }
-                                disabled={isCompressing}
-                              />
-                              {compressionErrors[5] && (
-                                <div
-                                  className="text-warning mt-1"
-                                  style={{ fontSize: "0.875rem" }}
-                                >
-                                  Compression error: {compressionErrors[5]}
-                                </div>
-                              )}
-                              {props.touched.court_clearance &&
-                              props.errors.court_clearance ? (
-                                <div
-                                  className="text-danger mt-1"
-                                  style={{ fontSize: "0.875rem" }}
-                                >
-                                  {props.errors.court_clearance}
-                                </div>
-                              ) : null}
-                            </div>
-                            {isUpdate && uploadedFiles?.court_clearance && (
-                              <Button
-                                color="primary"
-                                size="sm"
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  getImageHandle({
-                                    path: uploadedFiles?.court_clearance,
-                                    url: "api/client/attachment",
-                                    showLoader: true,
-                                  });
-                                  toggleIsViewerOpen();
-                                }}
-                              >
-                                <i className="mdi mdi-eye"></i>
-                              </Button>
-                            )}
-                          </div>
-                        </FormGroup>
-                      </Col>
-                    </Row>
-                  </Col>
-                </Row>
-              </Form>
-            )}
-          </Formik>
-          <div className="d-flex gap-2">
-            <div style={{ width: "30px" }}>
-              <Input
-                type="checkbox"
-                onChange={(e) => setIsProceed(e.target.checked)}
-              />
-            </div>
-            <p>{USER_PRIVACY}</p>
-          </div>
-        </ModalBody>
-        <ModalFooter>
-          <Button
-            style={{
-              backgroundColor: "#1a56db",
-              fontWeight: "600",
-              fontFamily:
-                "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, Noto Sans, sans-serif, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji",
-              color: "white",
-            }}
-            onClick={async () => {
-              const errors = await formikRef.current?.validateForm();
+                    if (proceed) {
+                      const isExempted = Boolean(
+                        formikRef?.current?.values?.is_exempted
+                      );
+                      const formik = {
+                        purpose: formikRef?.current?.values?.purpose,
+                        exemption_id: isExempted
+                          ? formikRef?.current?.values?.exemption?.value || null
+                          : null,
+                        barangay_clearance:
+                          formikRef?.current?.values?.barangay_clearance,
+                        community_tax_certificate:
+                          formikRef?.current?.values?.community_tax_certificate,
+                        court_clearance:
+                          formikRef?.current?.values?.court_clearance,
+                        exemption_proof: isExempted
+                          ? formikRef?.current?.values?.exemption_proof
+                          : null,
+                        fiscal_clearance:
+                          formikRef?.current?.values?.fiscal_clearance,
+                        other_purpose:
+                          formikRef?.current?.values?.other_purpose,
+                        police_clearance:
+                          formikRef?.current?.values?.police_clearance,
+                        type: formikRef?.current?.values?.type,
+                        special_permit_application_id:
+                          specialPermitApplicationId,
+                      };
 
-              formikRef.current?.setTouched({
-                purpose: true,
-                other_purpose: true,
-                exemption: true,
-                exemption_proof: true,
-                police_clearance: true,
-                community_tax_certificate: true,
-                barangay_clearance: true,
-                fiscal_clearance: true,
-                court_clearance: true,
-              });
+                      const formData = getFormData(formik);
 
-              if (errors && Object.keys(errors).length > 0) {
-                console.log("Validation errors:", errors);
-                return;
-              }
-
-              if (proceed) {
-                const formik = {
-                  purpose: formikRef?.current?.values?.purpose,
-                  exemption_id:
-                    formikRef?.current?.values?.exemption?.value || null,
-                  barangay_clearance:
-                    formikRef?.current?.values?.barangay_clearance,
-                  community_tax_certificate:
-                    formikRef?.current?.values?.community_tax_certificate,
-                  court_clearance: formikRef?.current?.values?.court_clearance,
-                  exemption_proof: formikRef?.current?.values?.exemption_proof,
-                  fiscal_clearance:
-                    formikRef?.current?.values?.fiscal_clearance,
-                  other_purpose: formikRef?.current?.values?.other_purpose,
-                  police_clearance:
-                    formikRef?.current?.values?.police_clearance,
-                  type: formikRef?.current?.values?.type,
-                  special_permit_application_id: specialPermitApplicationId,
-                };
-
-                const formData = getFormData(formik);
-
-                handleSubmit(
-                  {
-                    url: isUpdate
-                      ? "api/client/special-permit/good-moral/update"
-                      : "api/client/special-permit/good-moral",
-                    headers: {
-                      "Content-Type": "multipart/form-data",
-                    },
-                    message: {
-                      title: "Are you sure you want to Proceed?",
-                      failedTitle: "FAILED",
-                      success: "Success!",
-                      error: "unknown error occured",
-                    },
-                    params: formData,
-                  },
-                  [],
-                  [toggleModal, toggleRefresh],
-                );
-              }
-            }}
-            disabled={!proceed || isCompressing}
-          >
-            {isUpdate ? "Update" : isCompressing ? "Compressing..." : "Submit"}
-          </Button>
-          <Button color="secondary" onClick={toggleModal}>
-            Close
-          </Button>
-        </ModalFooter>
+                      handleSubmit(
+                        {
+                          url: isUpdate
+                            ? "api/client/special-permit/good-moral/update"
+                            : "api/client/special-permit/good-moral",
+                          headers: {
+                            "Content-Type": "multipart/form-data",
+                          },
+                          message: {
+                            title: "Are you sure you want to Proceed?",
+                            failedTitle: "FAILED",
+                            success: "Success!",
+                            error: "unknown error occured",
+                          },
+                          params: formData,
+                        },
+                        [],
+                        [toggleModal, toggleRefresh]
+                      );
+                    }
+                  }}
+                />
+              </>
+            );
+          }}
+        </Formik>
       </Modal>
     </React.Fragment>
   );

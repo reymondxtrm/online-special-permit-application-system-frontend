@@ -231,8 +231,8 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 7.5px;
-  line-height: 9.5px;
+  font-size: 8.5px;
+  line-height: 10.5px;
   color: #1b3f6e;
 }
 .op-logo {
@@ -240,7 +240,7 @@
   height: 36px;
 }
 .op-title {
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: 0.2px;
   margin-top: 5px;
@@ -263,7 +263,7 @@
   object-fit: cover;
 }
 .op-permit-no {
-  font-size: 6px;
+  font-size: 7px;
   color: #333;
   margin: 3px 0 2px;
 }
@@ -281,7 +281,7 @@
   width: 100%;
   background: linear-gradient(90deg, #1b3f6e 0%, #1a7fc4 45%, #22a3e0 100%);
   color: #fff;
-  font-size: 9px;
+  font-size: 10px;
   text-align: center;
   padding: 3px 0;
 }
@@ -292,13 +292,13 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  font-size: 6px;
-  line-height: 7.5px;
+  font-size: 7px;
+  line-height: 8.5px;
   color: #222;
   margin-top: 8px;
 }
 .op-signatory-name {
-  font-size: 7.5px;
+  font-size: 8.5px;
   font-weight: 700;
   color: #1b3f6e;
   text-decoration: underline;
@@ -320,7 +320,7 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  font-size: 5.5px;
+  font-size: 6.5px;
   font-weight: 700;
   color: #222;
 }
@@ -332,8 +332,8 @@
 /* --- back --- */
 .op-back {
   padding: 16px 14px 10px 24px;
-  font-size: 8.5px;
-  line-height: 10px;
+  font-size: 9.5px;
+  line-height: 11px;
 }
 .op-pill {
   align-self: flex-start;
@@ -343,7 +343,7 @@
   border-radius: 12px;
   background: linear-gradient(90deg, #1b3f6e 0%, #1a7fc4 70%, #22a3e0 100%);
   color: #fff;
-  font-size: 8.5px;
+  font-size: 9.5px;
   font-weight: 700;
   text-align: center;
 }
@@ -358,7 +358,7 @@
 }
 .op-grid {
   display: grid;
-  grid-template-columns: 0.8in 1fr;
+  grid-template-columns: 1in 1fr;
 }
 .op-grid b {
   font-weight: 700;
@@ -373,14 +373,14 @@
   display: block;
 }
 .op-or {
-  font-size: 7.5px;
-  line-height: 9.5px;
+  font-size: 8.5px;
+  line-height: 10.5px;
   padding-top: 18px;
 }
 .op-note {
   color: #e04136;
   font-style: italic;
-  font-size: 7px;
+  font-size: 8px;
   text-align: right;
   margin-top: 10px;
 }

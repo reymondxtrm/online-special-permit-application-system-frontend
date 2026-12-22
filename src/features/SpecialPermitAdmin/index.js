@@ -248,6 +248,7 @@ export const SpecialPermitAdminSlice = createSlice({
     },
     [getSpecialPermitAnalyticsData.pending]: (state) => {
       state.getAnalyticsDataIsFetching = true;
+      state.getAnalyticsDataFailed = false;
     },
     [getSpecialPermitAnalyticsData.fulfilled]: (state, { payload }) => {
       state.getAnalyticsDataIsFetching = false;
@@ -255,6 +256,7 @@ export const SpecialPermitAdminSlice = createSlice({
     },
     [getSpecialPermitAnalyticsData.rejected]: (state, { payload }) => {
       state.getAnalyticsDataIsFetching = false;
+      state.getAnalyticsDataFailed = true;
       state.errors = payload;
     },
     [getOfflineTransaction.pending]: (state) => {

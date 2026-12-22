@@ -1,145 +1,262 @@
 import Breadcrumb from "components/Common/Breadcrumb";
-import ColumnWithDataLabels from "pages/AllCharts/apex/ColumnWithDataLabels";
-import DashboardFilters from "pages/Dashboard/dashboardFilters";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-
+import ReactApexChart from "react-apexcharts";
+import moment from "moment";
 import {
-  Button,
+  Alert,
   Card,
   CardBody,
-  CardHeader,
   CardTitle,
   Col,
   Container,
-  InputGroup,
-  Label,
+  Progress,
   Row,
+  Spinner,
   Table,
 } from "reactstrap";
-import Apaexlinecolumn from "pages/AllCharts/apex/apaexlinecolumn";
-import Filters from "./Filter";
+import Filters, { getRange } from "./Filter";
 import {
   getSpecialPermitAnalyticsData,
   SpecialPermitAdminSlice,
 } from "features/SpecialPermitAdmin";
-import DashedLine from "pages/AllCharts/apex/dashedLine";
-import { getReportByType } from "features/SpecialPermitReport";
 import DownloadButton from "./DownloadButton";
+
+// "00:36:35" -> "36m 35s"
+const formatDuration = (time) => {
+  if (!time) return "—";
+  const [h, m, s] = time.split(":").map(Number);
+  return h ? `${h}h ${m}m` : `${m}m ${s}s`;
+};
+
+const StatCard = ({ label, value, note }) => (
+  <Col sm="6" xl="3">
+    <Card className="h-100 mb-0">
+      <CardBody>
+        <p className="text-muted mb-2">{label}</p>
+        <h4 className="mb-1">{value}</h4>
+        <p className="text-muted mb-0">{note}</p>
+      </CardBody>
+    </Card>
+  </Col>
+);
 
 const Analytics = () => {
   const dispatch = useDispatch();
-
-  const analyticsData = useSelector((state) => state.specialPermitAdmin);
-  const today = new Date();
-  const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
-  const date_from = startOfMonth.toISOString().split("T")[0];
-  const endOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
-  const date_to = endOfMonth.toISOString().split("T")[0];
+  const {
+    analyticsData,
+    getAnalyticsDataIsFetching: isFetching,
+    getAnalyticsDataFailed: failed,
+    filter_date_from,
+    filter_date_to,
+  } = useSelector((state) => state.specialPermitAdmin);
 
   useEffect(() => {
-    dispatch(
-      getSpecialPermitAnalyticsData({
-        type: { value: 2, label: "Good Moral" },
-        date_from,
-        date_to,
-      }),
-    );
-    dispatch(
-      SpecialPermitAdminSlice.actions.setFilters({
-        type: { value: 2, label: "Good Moral" },
-        date_from,
-        date_to,
-      }),
-    );
+    const params = {
+      type: { value: 2, label: "Good Moral" },
+      ...getRange("month"),
+    };
+    dispatch(getSpecialPermitAnalyticsData(params));
+    dispatch(SpecialPermitAdminSlice.actions.setFilters(params));
   }, []);
+
+  const data = analyticsData || {};
+  const perDay = {};
+  (data.day || []).forEach((day, i) => {
+    perDay[moment(day, "DD MMM YYYY").format("YYYY-MM-DD")] =
+      data.total_applications[i];
+  });
+
+  // Every day in the range, including days with no permits
+  const chartData = [];
+  const end = moment.utc(filter_date_to);
+  for (
+    const d = moment.utc(filter_date_from);
+    d.isSameOrBefore(end);
+    d.add(1, "day")
+  ) {
+    chartData.push([d.valueOf(), perDay[d.format("YYYY-MM-DD")] || 0]);
+  }
+
+  const total = data.total_number_transaction || 0;
+  const activeDays = Object.values(perDay).filter(Boolean).length;
+
+  const purposes = (data.count_by_purpose || [])
+    .map(({ name, data: counts }) => ({
+      name,
+      counts,
+      count: counts.reduce((sum, n) => sum + n, 0),
+    }))
+    .filter((p) => p.count > 0)
+    .sort((a, b) => b.count - a.count);
+  const purposeTotal = purposes.reduce((sum, p) => sum + p.count, 0);
+  const percent = (count) => Math.round((count / purposeTotal) * 100);
+  const top = purposes[0];
+
+  const rows = Object.keys(perDay)
+    .filter((date) => perDay[date])
+    .sort()
+    .reverse()
+    .map((date) => {
+      const i = (data.purpose_date || []).indexOf(date);
+      return {
+        date,
+        count: perDay[date],
+        purpose: purposes
+          .filter((p) => p.counts[i])
+          .map((p) =>
+            p.counts[i] > 1 ? `${p.name} (${p.counts[i]})` : p.name,
+          )
+          .join(", "),
+      };
+    });
 
   return (
     <div className="page-content">
       <Container fluid>
-        <Row>
-          <Breadcrumb
-            title="Special Permit"
-            breadcrumbItem="Analytics"
-          ></Breadcrumb>
-          <Col md="9">
-            <Card>
-              <CardBody>
-                <div className="d-flex align-items-center gap-2">
-                  <Filters
-                    action={getSpecialPermitAnalyticsData}
-                    updateFilter={SpecialPermitAdminSlice.actions.setFilters}
-                  />
-                  <DownloadButton />
-                </div>
-              </CardBody>
-            </Card>
-            <Card>
-              <CardBody>
-                <CardTitle>
-                  {analyticsData?.analyticsData?.permit_type || "Good Moral"}
-                </CardTitle>
+        <Breadcrumb title="Special Permit" breadcrumbItem="Analytics" />
+        <Card>
+          <CardBody className="d-flex flex-wrap justify-content-between align-items-end gap-3">
+            <Filters
+              action={getSpecialPermitAnalyticsData}
+              updateFilter={SpecialPermitAdminSlice.actions.setFilters}
+            />
+            <DownloadButton />
+          </CardBody>
+        </Card>
 
-                <DashedLine
-                  countSeries={analyticsData?.analyticsData?.total_applications}
-                  days={analyticsData?.analyticsData?.day}
+        {isFetching ? (
+          <div className="text-center py-5">
+            <Spinner color="primary">Loading</Spinner>
+          </div>
+        ) : failed ? (
+          <Alert color="danger">
+            The analytics could not be loaded. Please try again.
+          </Alert>
+        ) : (
+          <>
+            <h5 className="font-size-15 mb-3">
+              {data.permit_type}
+              {filter_date_from &&
+                ` · ${moment(filter_date_from).format("D MMM YYYY")} – ${moment(
+                  filter_date_to,
+                ).format("D MMM YYYY")}`}
+            </h5>
+            <Row className="g-3 mb-4">
+              <StatCard
+                label="Permits issued"
+                value={total}
+                note="completed in range"
+              />
+              <StatCard
+                label="Average turnaround"
+                value={total ? formatDuration(data.average) : "—"}
+                note="approval to printing"
+              />
+              <StatCard
+                label="Active days"
+                value={activeDays}
+                note={`${
+                  activeDays ? (total / activeDays).toFixed(1) : 0
+                } permits per active day`}
+              />
+              <StatCard
+                label="Top purpose"
+                value={top ? top.name : "—"}
+                note={
+                  top
+                    ? `${top.count} of ${purposeTotal} permits (${percent(top.count)}%)`
+                    : "no purpose data"
+                }
+              />
+            </Row>
+
+            <Card>
+              <CardBody>
+                <CardTitle>Permits issued per day</CardTitle>
+                <ReactApexChart
+                  type="bar"
+                  height={280}
+                  series={[{ name: "Permits", data: chartData }]}
+                  options={{
+                    chart: { toolbar: { show: false }, zoom: { enabled: false } },
+                    colors: ["#556ee6"],
+                    dataLabels: { enabled: false },
+                    xaxis: { type: "datetime" },
+                    yaxis: {
+                      min: 0,
+                      forceNiceScale: true,
+                      labels: { formatter: (v) => Math.round(v) },
+                    },
+                    tooltip: { x: { format: "dd MMM yyyy" } },
+                    grid: { borderColor: "#f1f1f1" },
+                  }}
                 />
               </CardBody>
             </Card>
-            {(analyticsData?.analyticsData?.permit_type === "Good Moral" ||
-              analyticsData?.analyticsData?.permit_type ===
-                "Mayors Permit") && (
-              <Card>
-                <CardBody>
-                  <CardTitle>Count By Purpose</CardTitle>
-                  <Apaexlinecolumn
-                    purposeSeries={
-                      analyticsData?.analyticsData?.count_by_purpose
-                    }
-                    dates={analyticsData?.analyticsData?.purpose_date}
-                  />
-                </CardBody>
-              </Card>
-            )}
-          </Col>
-          <Col md="3">
-            <Card>
-              <CardBody>
-                <div className="d-flex align-items-center mb-3">
-                  <div className="avatar-xs me-3">
-                    <span className="avatar-title rounded-circle bg-primary bg-soft text-primary font-size-18">
-                      <i className={"mdi mdi-clock"} />
-                    </span>
-                  </div>
-                  <h5 className="font-size-14 mb-0">
-                    Average Transaction Time Duration
-                  </h5>
-                </div>
-                <div className="text-muted mt-4">
-                  <h4>
-                    {/* {report?.value || 10}{" "} */}
-                    {analyticsData.analyticsData.average}
-                    {/* <i className="mdi mdi-chevron-up ms-1 text-success" /> */}
-                  </h4>
-                  <div className="d-flex">
-                    <span
-                      className={
-                        "badge badge-soft-" + "primary" + " font-size-12"
-                      }
-                    >
-                      {" "}
-                      {analyticsData.analyticsData.total_number_transaction}
-                    </span>{" "}
-                    <span className="ms-2 text-truncate">transaction</span>
-                  </div>
-                </div>
-              </CardBody>
-            </Card>
-            <Card>
-              <CardBody></CardBody>
-            </Card>
-          </Col>
-        </Row>
+
+            <Row>
+              {purposes.length > 0 && (
+                <Col xl="6">
+                  <Card>
+                    <CardBody>
+                      <CardTitle className="mb-3">Count by purpose</CardTitle>
+                      {purposes.map((p) => (
+                        <div key={p.name} className="mb-3">
+                          <div className="d-flex justify-content-between mb-1">
+                            <span>{p.name}</span>
+                            <strong>
+                              {p.count} · {percent(p.count)}%
+                            </strong>
+                          </div>
+                          <Progress
+                            value={percent(p.count)}
+                            color="primary"
+                            aria-label={p.name}
+                          />
+                        </div>
+                      ))}
+                    </CardBody>
+                  </Card>
+                </Col>
+              )}
+              <Col xl={purposes.length > 0 ? "6" : "12"}>
+                <Card>
+                  <CardBody>
+                    <CardTitle className="mb-3">Daily breakdown</CardTitle>
+                    <div className="table-responsive" style={{ maxHeight: 360 }}>
+                      <Table className="mb-0">
+                        <thead>
+                          <tr>
+                            <th>Date</th>
+                            {purposes.length > 0 && <th>Purpose</th>}
+                            <th className="text-end">Permits</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {rows.map((row) => (
+                            <tr key={row.date}>
+                              <td>{moment(row.date).format("DD MMM YYYY")}</td>
+                              {purposes.length > 0 && <td>{row.purpose}</td>}
+                              <td className="text-end">{row.count}</td>
+                            </tr>
+                          ))}
+                          {rows.length === 0 && (
+                            <tr>
+                              <td colSpan="3" className="text-center text-muted">
+                                No permits issued in this range.
+                              </td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </Table>
+                    </div>
+                  </CardBody>
+                </Card>
+              </Col>
+            </Row>
+          </>
+        )}
       </Container>
     </div>
   );

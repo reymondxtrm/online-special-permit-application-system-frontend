@@ -22,6 +22,40 @@ import ReactSimpleImageViewer from "react-simple-image-viewer";
 import useGetImage from "hooks/Common/useGetImage";
 import * as Yup from "yup";
 import useImageCompressor from "hooks/Common/useImageCompressor";
+import {
+  PermitModalHeader,
+  DocumentProgress,
+  FormSection,
+  DocumentList,
+  DocumentRow,
+  DeclarationBox,
+  PermitModalFooter,
+  countProvided,
+} from "./PermitForm";
+
+// index = slot in useImageCompressor's error/file arrays
+const REQUIRED_DOCS = [
+  {
+    name: "request_letter",
+    label: "Request Letter (Stamped)",
+    hint: "Received by the Office of the City Mayor",
+    index: 0,
+  },
+  {
+    name: "route_plan",
+    label: "Route Plan",
+    hint: "Approved by CTTMD",
+    index: 1,
+  },
+];
+
+const OPTIONAL_DOCS = [
+  {
+    name: "traffic_assistance_form",
+    label: "Traffic Assistance Form",
+    index: 2,
+  },
+];
 
 function ParadeModal({
   openModal,
@@ -42,6 +76,7 @@ function ParadeModal({
     isCompressing,
     errors: compressionErrors,
     handleImageChange,
+    removeImage,
   } = useImageCompressor({
     maxSizeMB: 2,
     maxWidthOrHeight: 1920,
@@ -77,11 +112,11 @@ function ParadeModal({
       const compressed = await handleImageChange(e, index);
       if (compressed) {
         props.setFieldValue(fieldName, compressed);
-        props.setFieldTouched(fieldName, true, true);
+        props.setFieldTouched(fieldName, true, false);
       }
     } else {
       props.setFieldValue(fieldName, file);
-      props.setFieldTouched(fieldName, true, true);
+      props.setFieldTouched(fieldName, true, false);
     }
   };
   useEffect(() => {
@@ -126,7 +161,7 @@ function ParadeModal({
     .test(
       "fileFormat",
       "Only JPG and PNG images are allowed",
-      (value) => !value || SUPPORTED_FORMATS.includes(value.type),
+      (value) => !value || SUPPORTED_FORMATS.includes(value.type)
     );
 
   const fileValidationOptional = Yup.mixed()
@@ -135,12 +170,12 @@ function ParadeModal({
     .test(
       "fileFormat",
       "Only JPG and PNG images are allowed",
-      (value) => !value || SUPPORTED_FORMATS.includes(value.type),
+      (value) => !value || SUPPORTED_FORMATS.includes(value.type)
     );
 
   const ParadeSchema = Yup.object().shape({
     requestor_name: Yup.string().required(
-      "Requestor / Organization is required",
+      "Requestor / Organization is required"
     ),
 
     event_name: Yup.string().required("Event name is required"),
@@ -150,7 +185,7 @@ function ParadeModal({
     event_date_to: Yup.date()
       .min(
         Yup.ref("event_date_from"),
-        "End date must be after or equal to start date",
+        "End date must be after or equal to start date"
       )
       .required("End date is required"),
 
@@ -164,6 +199,32 @@ function ParadeModal({
 
     traffic_assistance_form: fileValidationOptional,
   });
+
+  const renderDocRow = (props, { name, label, hint, index }) => (
+    <DocumentRow
+      key={name}
+      label={label}
+      hint={hint}
+      file={props.values[name]}
+      hasExisting={isUpdate && uploadedFiles?.[name]}
+      disabled={isCompressing}
+      warning={compressionErrors[index]}
+      error={props.touched[name] && props.errors[name]}
+      onSelect={(e) => handleFileChange(e, name, index, props)}
+      onRemove={() => {
+        removeImage(index);
+        props.setFieldValue(name, null);
+      }}
+      onView={() => {
+        getImageHandle({
+          path: uploadedFiles?.[name],
+          url: "api/client/attachment",
+          showLoader: true,
+        });
+        toggleIsViewerOpen();
+      }}
+    />
+  );
 
   return (
     <React.Fragment>
@@ -185,507 +246,311 @@ function ParadeModal({
         toggle={toggleModal}
         fade={true}
         backdrop="static"
-        size="m"
-        className="modal-dialog-centered"
-        style={{ overflowY: "auto" }}
+        className="modal-dialog-centered pf-dialog"
+        modalClassName="pf-modal"
         unmountOnClose
       >
-        <ModalHeader toggle={toggleModal}>
-          <p
-            style={{
-              fontWeight: "bold",
-              letterSpacing: ".2rem",
-              fontSize: "18pt",
-              margin: "0",
-              padding: "0",
-              color: "#368be0",
-            }}
-          >
-            {isUpdate ? "UPDATE PARADE" : "PARADE"}
-          </p>
-        </ModalHeader>
-        <ModalBody style={{ overflowX: "auto" }}>
-          <Formik
-            innerRef={formikRef}
-            validationSchema={ParadeSchema}
-            enableReinitialize
-            validateOnChange={true}
-            validateOnBlur={true}
-            initialValues={{
-              type: "parade",
-              permit_type_id: "parade",
-              requestor_name: existingData?.requestor_name || "",
-              event_name: existingData?.event_name || "",
-              event_date_from: existingData?.event_date_from || "",
-              event_date_to: existingData?.event_date_to || "",
-              event_time_from: existingData?.event_time_from || "",
-              event_time_to: existingData?.event_time_to || "",
-              route_plan: null,
-              request_letter: null,
-              traffic_assistance_form: null,
-            }}
-            onSubmit={handleSubmit}
-          >
-            {(props) => (
-              <Form>
-                <Row>
-                  <Col>
-                    <Row>
-                      <Col md={12}>
-                        <FormGroup>
-                          <Label for="nameOfRequestor">
-                            Name of Requestor / Organization{" "}
-                            <span className="text-danger">*</span>
-                          </Label>
-                          <Input
-                            id="nameOfRequestor"
-                            name="requestor_name"
-                            placeholder="Enter Name of Requestor / Organization"
-                            onChange={props.handleChange}
-                            onBlur={props.handleBlur}
-                            value={props.values.requestor_name}
-                            invalid={
-                              props.touched.requestor_name &&
-                              Boolean(props.errors.requestor_name)
-                            }
-                          />
-                          <FormFeedback>
-                            {props.errors.requestor_name}
-                          </FormFeedback>
-                        </FormGroup>
-                      </Col>
-                    </Row>
+        <PermitModalHeader
+          icon="mdi-flag-variant-outline"
+          eyebrow={isUpdate ? "Update request" : "Permit request"}
+          title="Parade Permit"
+          description="Tell us about your parade and upload the requirements. We'll review them before issuing the permit."
+          toggle={toggleModal}
+        />
 
-                    <Row>
-                      <Col md={12}>
-                        <FormGroup>
-                          <Label for="nameOfEvent">
-                            Name of Event <span className="text-danger">*</span>
-                          </Label>
-                          <Input
-                            id="nameOfEvent"
-                            name="event_name"
-                            value={props.values.event_name}
-                            onChange={props.handleChange}
-                            onBlur={props.handleBlur}
-                            invalid={
-                              props.touched.event_name &&
-                              Boolean(props.errors.event_name)
-                            }
-                          />
-                          <FormFeedback>{props.errors.event_name}</FormFeedback>
-                        </FormGroup>
-                      </Col>
-                    </Row>
+        <Formik
+          innerRef={formikRef}
+          validationSchema={ParadeSchema}
+          enableReinitialize
+          validateOnChange={true}
+          validateOnBlur={true}
+          initialValues={{
+            type: "parade",
+            permit_type_id: "parade",
+            requestor_name: existingData?.requestor_name || "",
+            event_name: existingData?.event_name || "",
+            event_date_from: existingData?.event_date_from || "",
+            event_date_to: existingData?.event_date_to || "",
+            event_time_from: existingData?.event_time_from || "",
+            event_time_to: existingData?.event_time_to || "",
+            route_plan: null,
+            request_letter: null,
+            traffic_assistance_form: null,
+          }}
+          onSubmit={handleSubmit}
+        >
+          {(props) => {
+            const requiredNames = REQUIRED_DOCS.map((d) => d.name);
+            const provided = countProvided(
+              requiredNames,
+              props.values,
+              isUpdate ? uploadedFiles : null
+            );
+            const missingDocs = requiredNames.length - provided;
+            const missing = [
+              [
+                "requestor_name",
+                "event_name",
+                "event_date_from",
+                "event_date_to",
+                "event_time_from",
+                "event_time_to",
+              ].some((f) => !String(props.values[f] ?? "").trim()) &&
+                "the event details",
+              missingDocs > 0 &&
+                `${missingDocs} requirement${missingDocs > 1 ? "s" : ""}`,
+              !proceed && "the declaration",
+            ].filter(Boolean);
 
-                    <Row>
-                      <Col md={6}>
-                        <FormGroup>
-                          <Label for="dateOfEventFrom">
-                            Start Date <span className="text-danger">*</span>
-                          </Label>
-                          <Input
-                            id="dateOfEventFrom"
-                            type="date"
-                            name="event_date_from"
-                            value={props.values.event_date_from}
-                            onChange={props.handleChange}
-                            onBlur={props.handleBlur}
-                            invalid={
-                              props.touched.event_date_from &&
-                              Boolean(props.errors.event_date_from)
-                            }
-                          />
-                          <FormFeedback>
-                            {props.errors.event_date_from}
-                          </FormFeedback>
-                        </FormGroup>
-                      </Col>
-                      <Col md={6}>
-                        <FormGroup>
-                          <Label for="dateOfEventTo">
-                            End Date <span className="text-danger">*</span>
-                          </Label>
-                          <Input
-                            id="dateOfEventTo"
-                            type="date"
-                            name="event_date_to"
-                            value={props.values.event_date_to}
-                            onChange={props.handleChange}
-                            onBlur={props.handleBlur}
-                            invalid={
-                              props.touched.event_date_to &&
-                              Boolean(props.errors.event_date_to)
-                            }
-                          />
-                          <FormFeedback>
-                            {props.errors.event_date_to}
-                          </FormFeedback>
-                        </FormGroup>
-                      </Col>
-                    </Row>
-
-                    <Row>
-                      <Col md={6}>
-                        <FormGroup>
-                          <Label for="timeOfEventFrom">
-                            Start Time <span className="text-danger">*</span>
-                          </Label>
-                          <Input
-                            id="timeOfEventFrom"
-                            type="time"
-                            name="event_time_from"
-                            value={props.values.event_time_from}
-                            onChange={props.handleChange}
-                            onBlur={props.handleBlur}
-                            invalid={
-                              props.touched.event_time_from &&
-                              Boolean(props.errors.event_time_from)
-                            }
-                          />
-                          <FormFeedback>
-                            {props.errors.event_time_from}
-                          </FormFeedback>
-                        </FormGroup>
-                      </Col>
-                      <Col md={6}>
-                        <FormGroup>
-                          <Label for="timeOfEventTo">
-                            End Time <span className="text-danger">*</span>
-                          </Label>
-                          <Input
-                            id="timeOfEventTo"
-                            type="time"
-                            name="event_time_to"
-                            value={props.values.event_time_to}
-                            onChange={props.handleChange}
-                            onBlur={props.handleBlur}
-                            invalid={
-                              props.touched.event_time_to &&
-                              Boolean(props.errors.event_time_to)
-                            }
-                          />
-                          <FormFeedback>
-                            {props.errors.event_time_to}
-                          </FormFeedback>
-                        </FormGroup>
-                      </Col>
-                    </Row>
-
+            return (
+              <>
+                <ModalBody>
+                  <Form>
                     <Row>
                       <Col>
-                        <FormGroup>
-                          <Label for="requestLetter">
-                            Request Letter Stamped (Received by Office of the
-                            City Mayor){" "}
-                            {!isUpdate && (
-                              <span className="text-danger">*</span>
-                            )}
-                          </Label>
-                          <div className="d-flex gap-2 align-items-start">
-                            <div className="flex-grow-1">
+                        <Row>
+                          <Col md={12}>
+                            <FormGroup>
+                              <Label for="nameOfRequestor">
+                                Name of Requestor / Organization{" "}
+                                <span className="text-danger">*</span>
+                              </Label>
                               <Input
-                                id="requestLetter"
-                                type="file"
-                                name="request_letter"
-                                accept="image/*,application/pdf"
-                                onChange={(e) => {
-                                  handleFileChange(
-                                    e,
-                                    "request_letter",
-                                    0,
-                                    props,
-                                  );
-                                  props.setFieldTouched(
-                                    "request_letter",
-                                    true,
-                                    true,
-                                  );
-                                }}
-                                onBlur={() =>
-                                  props.setFieldTouched(
-                                    "request_letter",
-                                    true,
-                                    true,
-                                  )
-                                }
-                                disabled={isCompressing}
-                              />
-                              {compressionErrors[0] && (
-                                <div
-                                  className="text-warning mt-1"
-                                  style={{ fontSize: "0.875rem" }}
-                                >
-                                  Compression error: {compressionErrors[0]}
-                                </div>
-                              )}
-                              {props.touched.request_letter &&
-                              props.errors.request_letter ? (
-                                <div
-                                  className="text-danger mt-1"
-                                  style={{ fontSize: "0.875rem" }}
-                                >
-                                  {props.errors.request_letter}
-                                </div>
-                              ) : null}
-                            </div>
-
-                            {isUpdate && uploadedFiles?.request_letter && (
-                              <Button
-                                color="primary"
-                                size="sm"
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  getImageHandle({
-                                    path: uploadedFiles?.request_letter,
-                                    url: "api/client/attachment",
-                                    showLoader: true,
-                                  });
-                                  toggleIsViewerOpen();
-                                }}
-                              >
-                                <i className="mdi mdi-eye"></i>
-                              </Button>
-                            )}
-                          </div>
-                        </FormGroup>
-                      </Col>
-                    </Row>
-
-                    <Row>
-                      <Col>
-                        <FormGroup>
-                          <Label for="traffic_assistance_form">
-                            Traffic Assistance Form
-                          </Label>
-                          <div className="d-flex gap-2 align-items-start">
-                            <div className="flex-grow-1">
-                              <Input
-                                id="traffic_assistance_form"
-                                type="file"
-                                name="traffic_assistance_form"
-                                accept="image/*,application/pdf"
-                                onChange={(e) => {
-                                  handleFileChange(
-                                    e,
-                                    "traffic_assistance_form",
-                                    2,
-                                    props,
-                                  );
-                                  props.setFieldTouched(
-                                    "traffic_assistance_form",
-                                    true,
-                                    true,
-                                  );
-                                }}
-                                onBlur={() =>
-                                  props.setFieldTouched(
-                                    "traffic_assistance_form",
-                                    true,
-                                    true,
-                                  )
-                                }
-                                disabled={isCompressing}
-                              />
-                              {compressionErrors[2] && (
-                                <div
-                                  className="text-warning mt-1"
-                                  style={{ fontSize: "0.875rem" }}
-                                >
-                                  Compression error: {compressionErrors[2]}
-                                </div>
-                              )}
-                              {props.touched.traffic_assistance_form &&
-                              props.errors.traffic_assistance_form ? (
-                                <div
-                                  className="text-danger mt-1"
-                                  style={{ fontSize: "0.875rem" }}
-                                >
-                                  {props.errors.traffic_assistance_form}
-                                </div>
-                              ) : null}
-                            </div>
-
-                            {isUpdate &&
-                              uploadedFiles?.traffic_assistance_form && (
-                                <Button
-                                  color="primary"
-                                  size="sm"
-                                  onClick={(e) => {
-                                    e.preventDefault();
-                                    getImageHandle({
-                                      path: uploadedFiles?.traffic_assistance_form,
-                                      url: "api/client/attachment",
-                                      showLoader: true,
-                                    });
-                                    toggleIsViewerOpen();
-                                  }}
-                                >
-                                  <i className="mdi mdi-eye"></i>
-                                </Button>
-                              )}
-                          </div>
-                        </FormGroup>
-                      </Col>
-                    </Row>
-
-                    <Row>
-                      <Col>
-                        <FormGroup>
-                          <Label for="route_plan">
-                            Route Plan approved by CTTMD{" "}
-                            {!isUpdate && (
-                              <span className="text-danger">*</span>
-                            )}
-                          </Label>
-                          <div className="d-flex gap-2 align-items-start">
-                            <div className="flex-grow-1">
-                              <Input
-                                id="route_plan"
-                                type="file"
-                                name="route_plan"
-                                accept="image/*,application/pdf"
-                                onChange={(e) => {
-                                  handleFileChange(e, "route_plan", 1, props);
-                                  props.setFieldTouched(
-                                    "route_plan",
-                                    true,
-                                    true,
-                                  );
-                                }}
-                                onBlur={() =>
-                                  props.setFieldTouched(
-                                    "route_plan",
-                                    true,
-                                    true,
-                                  )
+                                id="nameOfRequestor"
+                                name="requestor_name"
+                                placeholder="Enter Name of Requestor / Organization"
+                                onChange={props.handleChange}
+                                onBlur={props.handleBlur}
+                                value={props.values.requestor_name}
+                                invalid={
+                                  props.touched.requestor_name &&
+                                  Boolean(props.errors.requestor_name)
                                 }
                               />
-                              {compressionErrors[1] && (
-                                <div
-                                  className="text-warning mt-1"
-                                  style={{ fontSize: "0.875rem" }}
-                                >
-                                  Compression error: {compressionErrors[1]}
-                                </div>
-                              )}
-                              {props.touched.route_plan &&
-                              props.errors.route_plan ? (
-                                <div
-                                  className="text-danger mt-1"
-                                  style={{ fontSize: "0.875rem" }}
-                                >
-                                  {props.errors.route_plan}
-                                </div>
-                              ) : null}
-                            </div>
+                              <FormFeedback>
+                                {props.errors.requestor_name}
+                              </FormFeedback>
+                            </FormGroup>
+                          </Col>
+                        </Row>
 
-                            {isUpdate && uploadedFiles?.route_plan && (
-                              <Button
-                                color="primary"
-                                size="sm"
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  getImageHandle({
-                                    path: uploadedFiles?.route_plan,
-                                    url: "api/client/attachment",
-                                    showLoader: true,
-                                  });
-                                  toggleIsViewerOpen();
-                                }}
-                              >
-                                <i className="mdi mdi-eye"></i>
-                              </Button>
+                        <Row>
+                          <Col md={12}>
+                            <FormGroup>
+                              <Label for="nameOfEvent">
+                                Name of Event{" "}
+                                <span className="text-danger">*</span>
+                              </Label>
+                              <Input
+                                id="nameOfEvent"
+                                name="event_name"
+                                value={props.values.event_name}
+                                onChange={props.handleChange}
+                                onBlur={props.handleBlur}
+                                invalid={
+                                  props.touched.event_name &&
+                                  Boolean(props.errors.event_name)
+                                }
+                              />
+                              <FormFeedback>
+                                {props.errors.event_name}
+                              </FormFeedback>
+                            </FormGroup>
+                          </Col>
+                        </Row>
+
+                        <Row>
+                          <Col md={6}>
+                            <FormGroup>
+                              <Label for="dateOfEventFrom">
+                                Start Date{" "}
+                                <span className="text-danger">*</span>
+                              </Label>
+                              <Input
+                                id="dateOfEventFrom"
+                                type="date"
+                                name="event_date_from"
+                                value={props.values.event_date_from}
+                                onChange={props.handleChange}
+                                onBlur={props.handleBlur}
+                                invalid={
+                                  props.touched.event_date_from &&
+                                  Boolean(props.errors.event_date_from)
+                                }
+                              />
+                              <FormFeedback>
+                                {props.errors.event_date_from}
+                              </FormFeedback>
+                            </FormGroup>
+                          </Col>
+                          <Col md={6}>
+                            <FormGroup>
+                              <Label for="dateOfEventTo">
+                                End Date <span className="text-danger">*</span>
+                              </Label>
+                              <Input
+                                id="dateOfEventTo"
+                                type="date"
+                                name="event_date_to"
+                                value={props.values.event_date_to}
+                                onChange={props.handleChange}
+                                onBlur={props.handleBlur}
+                                invalid={
+                                  props.touched.event_date_to &&
+                                  Boolean(props.errors.event_date_to)
+                                }
+                              />
+                              <FormFeedback>
+                                {props.errors.event_date_to}
+                              </FormFeedback>
+                            </FormGroup>
+                          </Col>
+                        </Row>
+
+                        <Row>
+                          <Col md={6}>
+                            <FormGroup>
+                              <Label for="timeOfEventFrom">
+                                Start Time{" "}
+                                <span className="text-danger">*</span>
+                              </Label>
+                              <Input
+                                id="timeOfEventFrom"
+                                type="time"
+                                name="event_time_from"
+                                value={props.values.event_time_from}
+                                onChange={props.handleChange}
+                                onBlur={props.handleBlur}
+                                invalid={
+                                  props.touched.event_time_from &&
+                                  Boolean(props.errors.event_time_from)
+                                }
+                              />
+                              <FormFeedback>
+                                {props.errors.event_time_from}
+                              </FormFeedback>
+                            </FormGroup>
+                          </Col>
+                          <Col md={6}>
+                            <FormGroup>
+                              <Label for="timeOfEventTo">
+                                End Time <span className="text-danger">*</span>
+                              </Label>
+                              <Input
+                                id="timeOfEventTo"
+                                type="time"
+                                name="event_time_to"
+                                value={props.values.event_time_to}
+                                onChange={props.handleChange}
+                                onBlur={props.handleBlur}
+                                invalid={
+                                  props.touched.event_time_to &&
+                                  Boolean(props.errors.event_time_to)
+                                }
+                              />
+                              <FormFeedback>
+                                {props.errors.event_time_to}
+                              </FormFeedback>
+                            </FormGroup>
+                          </Col>
+                        </Row>
+                        <FormSection
+                          title="Requirements"
+                          required={!isUpdate}
+                          hint="PDF, JPG or PNG"
+                        >
+                          <DocumentList>
+                            {REQUIRED_DOCS.map((doc) =>
+                              renderDocRow(props, doc)
                             )}
-                          </div>
-                        </FormGroup>
+                          </DocumentList>
+                        </FormSection>
+
+                        <FormSection
+                          title="Supporting documents"
+                          hint="Optional · only if they apply to you"
+                        >
+                          <DocumentList>
+                            {OPTIONAL_DOCS.map((doc) =>
+                              renderDocRow(props, doc)
+                            )}
+                          </DocumentList>
+                        </FormSection>
                       </Col>
                     </Row>
+                  </Form>
 
-                  </Col>
-                </Row>
-              </Form>
-            )}
-          </Formik>
-          <div className="d-flex gap-2">
-            <div style={{ width: "30px" }}>
-              <Input
-                type="checkbox"
-                onChange={(e) => setIsProceed(e.target.checked)}
-              />
-            </div>
-            <p>{USER_PRIVACY}</p>
-          </div>
-        </ModalBody>
-        <ModalFooter>
-          <Button
-            style={{
-              backgroundColor: "#1a56db",
-              fontWeight: "600",
-              fontFamily:
-                "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, Noto Sans, sans-serif, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji",
-              color: "white",
-            }}
-            onClick={async () => {
-              // Validate form first
-              const errors = await formikRef.current?.validateForm();
+                  <DeclarationBox checked={proceed} onChange={setIsProceed} />
+                </ModalBody>
+                <PermitModalFooter
+                  missing={missing}
+                  onCancel={toggleModal}
+                  submitDisabled={!proceed || isCompressing}
+                  submitLabel={
+                    isCompressing
+                      ? "Compressing..."
+                      : isUpdate
+                      ? "Update request"
+                      : "Submit request"
+                  }
+                  onSubmit={async () => {
+                    // Validate form first
+                    const errors = await formikRef.current?.validateForm();
 
-              // Touch all fields to show errors
-              formikRef.current?.setTouched({
-                requestor_name: true,
-                event_name: true,
-                event_date_from: true,
-                event_date_to: true,
-                event_time_from: true,
-                event_time_to: true,
-                request_letter: true,
-                route_plan: true,
-                traffic_assistance_form: true,
-              });
+                    // Touch all fields to show errors
+                    formikRef.current?.setTouched({
+                      requestor_name: true,
+                      event_name: true,
+                      event_date_from: true,
+                      event_date_to: true,
+                      event_time_from: true,
+                      event_time_to: true,
+                      request_letter: true,
+                      route_plan: true,
+                      traffic_assistance_form: true,
+                    });
 
-              // If there are errors, don't proceed
-              if (errors && Object.keys(errors).length > 0) {
-                console.log("Validation errors:", errors);
-                return;
-              }
+                    // If there are errors, don't proceed
+                    if (errors && Object.keys(errors).length > 0) {
+                      console.log("Validation errors:", errors);
+                      return;
+                    }
 
-              // If validation passes and proceed is checked
-              if (proceed) {
-                const params = {
-                  ...formikRef.current.values,
-                  special_permit_application_id: specialPermitApplicationId,
-                };
-                const formData = getFormData(params);
+                    // If validation passes and proceed is checked
+                    if (proceed) {
+                      const params = {
+                        ...formikRef.current.values,
+                        special_permit_application_id:
+                          specialPermitApplicationId,
+                      };
+                      const formData = getFormData(params);
 
-                handleSubmit(
-                  {
-                    url: isUpdate
-                      ? "api/client/special-permit/parade/update"
-                      : "api/client/special-permit/parade",
-                    headers: {
-                      "Content-Type": "multipart/form-data",
-                    },
-                    message: {
-                      title: "Are you sure you want to Proceed?",
-                      failedTitle: "FAILED",
-                      success: "Success!",
-                      error: "unknown error occured",
-                    },
-                    params: formData,
-                  },
-                  [],
-                  [toggleModal, toggleRefresh],
-                );
-              }
-            }}
-            disabled={!proceed || isCompressing}
-          >
-            {isUpdate ? "Update" : isCompressing ? "Compressing..." : "Submit"}
-          </Button>
-          <Button color="secondary" onClick={toggleModal}>
-            Close
-          </Button>
-        </ModalFooter>
+                      handleSubmit(
+                        {
+                          url: isUpdate
+                            ? "api/client/special-permit/parade/update"
+                            : "api/client/special-permit/parade",
+                          headers: {
+                            "Content-Type": "multipart/form-data",
+                          },
+                          message: {
+                            title: "Are you sure you want to Proceed?",
+                            failedTitle: "FAILED",
+                            success: "Success!",
+                            error: "unknown error occured",
+                          },
+                          params: formData,
+                        },
+                        [],
+                        [toggleModal, toggleRefresh]
+                      );
+                    }
+                  }}
+                />
+              </>
+            );
+          }}
+        </Formik>
       </Modal>
     </React.Fragment>
   );

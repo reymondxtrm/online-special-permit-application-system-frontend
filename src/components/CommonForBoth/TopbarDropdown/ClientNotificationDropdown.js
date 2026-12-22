@@ -32,7 +32,11 @@ const ClientNotificationDropdown = ({ userId }) => {
   const open = (n) => {
     if (!n.read_at) dispatch(markNotificationRead(n.id));
     setMenu(false);
-    history.push("/client/applications");
+    // Older notifications only have the type name; it snake-cases to the code.
+    const tab =
+      n.data?.permit_code ||
+      n.data?.permit_type?.toLowerCase().replace(/ /g, "_");
+    history.push("/client/applications", { tab });
   };
 
   return (

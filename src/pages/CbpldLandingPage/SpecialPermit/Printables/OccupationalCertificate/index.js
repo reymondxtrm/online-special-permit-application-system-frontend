@@ -106,7 +106,7 @@ const OccupationalCertificate = forwardRef(({ applicationDetails }, ref) => {
 
         <div
           className="op-name"
-          style={{ fontSize: name.length > 34 ? "11px" : "13px" }}
+          style={{ fontSize: name.length > 34 ? "12px" : "14px" }}
         >
           {name}
         </div>

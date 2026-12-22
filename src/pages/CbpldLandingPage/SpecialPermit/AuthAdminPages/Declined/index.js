@@ -107,6 +107,8 @@ const Declined = () => {
       } catch (err) {}
     };
   }, []);
+  const [countsReload, setCountsReload] = useState(0);
+  const reloadCounts = () => setCountsReload((n) => n + 1);
   useEffect(() => {
     const fetchInitialCounts = async () => {
       try {
@@ -131,7 +133,7 @@ const Declined = () => {
       }
     };
     fetchInitialCounts();
-  }, []);
+  }, [countsReload]);
   return (
     <React.Fragment>
       <div className="page-content">
@@ -181,6 +183,7 @@ const Declined = () => {
                     >
                       {activeTab === "mayors_permit" ? (
                         <AdminTable
+                          onReload={reloadCounts}
                           status={"declined"}
                           activeTab={activeTab}
                           applicationType={"mayors_permit"}
@@ -202,6 +205,7 @@ const Declined = () => {
                     >
                       {activeTab === "good_moral" ? (
                         <AdminTable
+                          onReload={reloadCounts}
                           status={"declined"}
                           activeTab={activeTab}
                           applicationType={"good_moral"}
@@ -223,6 +227,7 @@ const Declined = () => {
                     >
                       {activeTab === "event" ? (
                         <AdminTable
+                          onReload={reloadCounts}
                           status={"declined"}
                           activeTab={activeTab}
                           applicationType={"event"}
@@ -244,6 +249,7 @@ const Declined = () => {
                     >
                       {activeTab === "motorcade" ? (
                         <AdminTable
+                          onReload={reloadCounts}
                           status={"declined"}
                           activeTab={activeTab}
                           applicationType={"motorcade"}
@@ -265,6 +271,7 @@ const Declined = () => {
                     >
                       {activeTab === "parade" ? (
                         <AdminTable
+                          onReload={reloadCounts}
                           status={"declined"}
                           activeTab={activeTab}
                           applicationType={"parade"}
@@ -287,6 +294,7 @@ const Declined = () => {
                     >
                       {activeTab === "recorrida" ? (
                         <AdminTable
+                          onReload={reloadCounts}
                           status={"declined"}
                           activeTab={activeTab}
                           applicationType={"recorrida"}
@@ -308,6 +316,7 @@ const Declined = () => {
                     >
                       {activeTab === "use_of_government_property" ? (
                         <AdminTable
+                          onReload={reloadCounts}
                           status={"declined"}
                           activeTab={activeTab}
                           applicationType={"use_of_government_property"}

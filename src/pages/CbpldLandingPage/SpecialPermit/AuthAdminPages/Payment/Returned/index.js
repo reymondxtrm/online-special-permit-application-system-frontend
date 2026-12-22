@@ -104,6 +104,8 @@ const Returned = () => {
     };
   }, []);
 
+  const [countsReload, setCountsReload] = useState(0);
+  const reloadCounts = () => setCountsReload((n) => n + 1);
   useEffect(() => {
     const fetchInitialCounts = async () => {
       try {
@@ -128,7 +130,7 @@ const Returned = () => {
       }
     };
     fetchInitialCounts();
-  }, []);
+  }, [countsReload]);
   const action = useMemo(() => {
     if (activeTab === "occupational" && childTab === "company") {
       return getCompanyOccupatinalData;
@@ -188,6 +190,7 @@ const Returned = () => {
                     >
                       {activeTab === "mayors_permit" ? (
                         <AdminTable
+                          onReload={reloadCounts}
                           status={"returned"}
                           activeTab={activeTab}
                           applicationType={"mayors_permit"}
@@ -209,6 +212,7 @@ const Returned = () => {
                     >
                       {activeTab === "good_moral" ? (
                         <AdminTable
+                          onReload={reloadCounts}
                           status={"returned"}
                           activeTab={activeTab}
                           applicationType={"good_moral"}
@@ -231,6 +235,7 @@ const Returned = () => {
                     >
                       {activeTab === "event" ? (
                         <AdminTable
+                          onReload={reloadCounts}
                           status={"returned"}
                           activeTab={activeTab}
                           applicationType={"event"}
@@ -252,6 +257,7 @@ const Returned = () => {
                     >
                       {activeTab === "motorcade" ? (
                         <AdminTable
+                          onReload={reloadCounts}
                           status={"returned"}
                           activeTab={activeTab}
                           applicationType={"motorcade"}
@@ -274,6 +280,7 @@ const Returned = () => {
                     >
                       {activeTab === "parade" ? (
                         <AdminTable
+                          onReload={reloadCounts}
                           status={"returned"}
                           activeTab={activeTab}
                           applicationType={"parade"}
@@ -295,6 +302,7 @@ const Returned = () => {
                     >
                       {activeTab === "recorrida" ? (
                         <AdminTable
+                          onReload={reloadCounts}
                           status={"returned"}
                           activeTab={activeTab}
                           applicationType={"recorrida"}
@@ -316,6 +324,7 @@ const Returned = () => {
                     >
                       {activeTab === "use_of_government_property" ? (
                         <AdminTable
+                          onReload={reloadCounts}
                           status={"returned"}
                           activeTab={activeTab}
                           applicationType={"use_of_government_property"}

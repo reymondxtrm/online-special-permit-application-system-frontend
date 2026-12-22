@@ -7,6 +7,8 @@ import BasicInputField from "components/Forms/BasicInputField";
 import { useDispatch } from "react-redux";
 import axios from "axios";
 
+const ALL_PERMITS = { value: null, label: "All Permits" };
+
 const Filter = ({ action, updateFilter }) => {
   const dispatch = useDispatch();
   const [permitTypeOptions, setPermitTypeOptions] = useState([]);
@@ -23,7 +25,8 @@ const Filter = ({ action, updateFilter }) => {
             value: option.id,
             label: option.name,
           }));
-          setPermitTypeOptions(options);
+          // null value: axios omits the param, backend then returns every permit type
+          setPermitTypeOptions([ALL_PERMITS, ...options]);
         }
       } catch (error) {
         console.log(error);
@@ -38,12 +41,19 @@ const Filter = ({ action, updateFilter }) => {
   const endOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
   const date_to = endOfMonth.toISOString().split("T")[0];
 
+  // Load the report for all permits on first render instead of waiting for a search.
+  useEffect(() => {
+    const values = { date_from, date_to, type: ALL_PERMITS };
+    dispatch(action(values));
+    dispatch(updateFilter(values));
+  }, []);
+
   const validation = useFormik({
     enableReinitialize: true,
     initialValues: {
       date_from: date_from || "",
       date_to: date_to || "",
-      type: permitTypeOptions?.[0] || { value: "", label: "" },
+      type: ALL_PERMITS,
     },
     validationSchema: Yup.object({
       date_from: Yup.string().notRequired(),

@@ -102,6 +102,8 @@ const ForApproval = () => {
       } catch (err) {}
     };
   }, []);
+  const [countsReload, setCountsReload] = useState(0);
+  const reloadCounts = () => setCountsReload((n) => n + 1);
   useEffect(() => {
     const fetchInitialCounts = async () => {
       try {
@@ -126,7 +128,7 @@ const ForApproval = () => {
       }
     };
     fetchInitialCounts();
-  }, []);
+  }, [countsReload]);
 
   const action = useMemo(() => {
     if (activeTab === "occupational" && childTab === "company") {
@@ -189,6 +191,7 @@ const ForApproval = () => {
                     >
                       {activeTab === "mayors_permit" ? (
                         <AdminTable
+                          onReload={reloadCounts}
                           status={"for_payment_approval"}
                           activeTab={activeTab}
                           applicationType={"mayors_permit"}
@@ -210,6 +213,7 @@ const ForApproval = () => {
                     >
                       {activeTab === "good_moral" ? (
                         <AdminTable
+                          onReload={reloadCounts}
                           status={"for_payment_approval"}
                           activeTab={activeTab}
                           applicationType={"good_moral"}
@@ -231,6 +235,7 @@ const ForApproval = () => {
                     >
                       {activeTab === "event" ? (
                         <AdminTable
+                          onReload={reloadCounts}
                           status={"for_payment_approval"}
                           activeTab={activeTab}
                           applicationType={"event"}
@@ -252,6 +257,7 @@ const ForApproval = () => {
                     >
                       {activeTab === "motorcade" ? (
                         <AdminTable
+                          onReload={reloadCounts}
                           status={"for_payment_approval"}
                           activeTab={activeTab}
                           applicationType={"motorcade"}
@@ -273,6 +279,7 @@ const ForApproval = () => {
                     >
                       {activeTab === "parade" ? (
                         <AdminTable
+                          onReload={reloadCounts}
                           status={"for_payment_approval"}
                           activeTab={activeTab}
                           applicationType={"parade"}
@@ -294,6 +301,7 @@ const ForApproval = () => {
                     >
                       {activeTab === "recorrida" ? (
                         <AdminTable
+                          onReload={reloadCounts}
                           status={"for_payment_approval"}
                           activeTab={activeTab}
                           applicationType={"recorrida"}
@@ -315,6 +323,7 @@ const ForApproval = () => {
                     >
                       {activeTab === "use_of_government_property" ? (
                         <AdminTable
+                          onReload={reloadCounts}
                           status={"for_payment_approval"}
                           activeTab={activeTab}
                           applicationType={"use_of_government_property"}

@@ -1,14 +1,32 @@
 import React, { useState, useEffect } from "react";
 import Select from "react-select";
-import { Form, Col, Button, Input, InputGroup, Label } from "reactstrap";
-import * as Yup from "yup";
-import { useFormik } from "formik";
-import BasicInputField from "components/Forms/BasicInputField";
-import { useDispatch } from "react-redux";
+import { Form, Button, ButtonGroup, Input, Label } from "reactstrap";
+import { useDispatch, useSelector } from "react-redux";
 import axios from "axios";
+import moment from "moment";
+
+// Dates are formatted in local time: toISOString() is UTC and shifts them back a day in PH.
+export const getRange = (unit) => ({
+  date_from: moment().startOf(unit).format("YYYY-MM-DD"),
+  date_to: moment().endOf(unit).format("YYYY-MM-DD"),
+});
+
+const PRESETS = [
+  { unit: "day", label: "Today" },
+  { unit: "week", label: "This week" },
+  { unit: "month", label: "This month" },
+  { unit: "year", label: "This year" },
+];
+
 const Filters = ({ action, updateFilter }) => {
   const dispatch = useDispatch();
+  const isFetching = useSelector(
+    (state) => state.specialPermitAdmin.getAnalyticsDataIsFetching,
+  );
   const [permitTypeOptions, setPermitTypeOptions] = useState([]);
+  const [type, setType] = useState({ value: 2, label: "Good Moral" });
+  const [range, setRange] = useState(() => getRange("month"));
+
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -16,117 +34,84 @@ const Filters = ({ action, updateFilter }) => {
           url: "api/admin/get/permit-types",
           method: "GET",
         });
-        if (response) {
-          const options = response.data.map((options) => ({
-            value: options.id,
-            label: options.name,
-          }));
-          setPermitTypeOptions(options);
-        }
+        setPermitTypeOptions(
+          response.data.map((option) => ({
+            value: option.id,
+            label: option.name,
+          })),
+        );
       } catch (error) {
         console.log(error);
       }
     };
     fetchData();
   }, []);
-  const today = new Date();
-  const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
-  const date_from = startOfMonth.toISOString().split("T")[0];
-  const endOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
-  const date_to = endOfMonth.toISOString().split("T")[0];
-  const validation = useFormik({
-    enableReinitialize: true,
-    initialValues: {
-      date_from: date_from || "",
-      date_to: date_to || "",
-      type: permitTypeOptions?.[1] || { value: "", label: "" },
-    },
-    validationSchema: Yup.object({
-      date_from: Yup.string().notRequired(),
-      date_to: Yup.string().notRequired(),
-    }),
 
-    onSubmit: (values) => {
-      const params = { ...values, type: values.type };
-      dispatch(action(params));
-      dispatch(updateFilter(params));
-    },
-  });
-  // const clearFilter = () => {
-  //   validation.resetForm();
-  //   dispatch(action());
-  // };
+  const apply = (dates) => {
+    const params = { ...dates, type };
+    dispatch(action(params));
+    dispatch(updateFilter(params));
+  };
 
   return (
     <Form
-      className="row row-cols-lg-auto g-3"
+      className="d-flex flex-wrap align-items-end gap-3"
       onSubmit={(e) => {
         e.preventDefault();
-        validation.handleSubmit();
-        return false;
+        apply(range);
       }}
     >
-      <div className="d-flex gap-2">
-        <BasicInputField
-          type={"date"}
-          label={"Date From:"}
-          touched={validation.touched.date_from}
-          errors={validation.errors.date_from}
-          name={"date_from"}
-          validation={validation}
-          placeholder={""}
-          value={validation.values.date_from}
+      <div style={{ minWidth: 220 }}>
+        <Label htmlFor="analytics-type">Permit type</Label>
+        <Select
+          inputId="analytics-type"
+          options={permitTypeOptions}
+          onChange={setType}
+          value={type}
         />
-        <BasicInputField
-          type={"date"}
-          label={"Date To:"}
-          touched={validation.touched.date_to}
-          errors={validation.errors.date_to}
-          name={"date_to"}
-          validation={validation}
-          placeholder={""}
-          value={validation.values.date_to}
-        />
-
-        <InputGroup className="d-flex flex-column" style={{ width: "150px" }}>
-          <Label>Type</Label>
-          <Select
-            options={permitTypeOptions}
-            onChange={(e) => validation.setFieldValue("type", e)}
-            value={validation.values.type}
-          />
-        </InputGroup>
       </div>
-
-      <Col>
-        <label style={{ color: "#f8f8fb" }}>*</label>
-        <br />
-        <Button
-          onClick={() => {
-            validation.handleSubmit();
-          }}
-        >
-          <i className="mdi mdi-magnify"></i>
-        </Button>
-      </Col>
-
-      {/* <Col>
-        <label
-          // className="visually-hidden"
-          style={{ color: "#f8f8fb" }}
-        >
-          *
-        </label>
-        <br />
-        <Button
-          outline
-          onClick={() => {
-            clearFilter();
-          }}
-        >
-          Clear Filter
-        </Button>
-      </Col> */}
+      <ButtonGroup>
+        {PRESETS.map(({ unit, label }) => {
+          const preset = getRange(unit);
+          const active =
+            preset.date_from === range.date_from &&
+            preset.date_to === range.date_to;
+          return (
+            <Button
+              key={unit}
+              type="button"
+              color="primary"
+              outline={!active}
+              aria-pressed={active}
+              disabled={isFetching}
+              onClick={() => {
+                setRange(preset);
+                apply(preset);
+              }}
+            >
+              {label}
+            </Button>
+          );
+        })}
+      </ButtonGroup>
+      {[
+        ["date_from", "From"],
+        ["date_to", "To"],
+      ].map(([name, label]) => (
+        <div key={name}>
+          <Label htmlFor={`analytics-${name}`}>{label}</Label>
+          <Input
+            id={`analytics-${name}`}
+            type="date"
+            required
+            value={range[name]}
+            onChange={(e) => setRange({ ...range, [name]: e.target.value })}
+          />
+        </div>
+      ))}
+      <Button type="submit" color="primary" outline disabled={isFetching}>
+        Apply
+      </Button>
     </Form>
   );
 };

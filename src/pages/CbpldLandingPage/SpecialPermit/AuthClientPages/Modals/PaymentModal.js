@@ -124,6 +124,12 @@ function PaymentModal({
     }
   }, [openModal]);
 
+  const peso = (value) =>
+    `₱ ${Number(value || 0).toLocaleString("en-PH", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })}`;
+
   const descriptions = [
     { label: "Mayor's Permit", type: "mayors_permit" },
     { label: "Event", type: "event" },
@@ -223,7 +229,7 @@ function PaymentModal({
         style={{ overflowY: "auto" }}
         unmountOnClose
       >
-        <ModalBody style={{ backgroundColor: "#DFDFDF" }}>
+        <ModalBody className="pm-body">
           {" "}
           <Formik
             innerRef={formikRef}
@@ -243,506 +249,269 @@ function PaymentModal({
           >
             {(props) => (
               <Form>
-                <Row className="m-0 p-0" style={{ height: "100%" }}>
-                  <Col
-                    style={{
-                      height: "100%",
-                      display: "flex",
-                      flexDirection: "column",
-                    }}
-                  >
-                    <Row className="m-0 p-0" style={{ height: "100%" }}>
-                      <Col
-                        style={{
-                          paddingRight: "0px",
-                          paddingLeft: "0px",
-                          height: "100%",
-                          display: "flex",
-                          flexDirection: "column",
-                        }}
-                      >
-                        <Card>
-                          <CardBody>
-                            <Row style={{ marginTop: "10px" }}>
-                              <Col>
-                                <h4
-                                  style={{
-                                    fontWeight: "bold",
-                                    color: "#0b2c72ff",
-                                  }}
-                                >
-                                  Transaction Details
-                                </h4>
-                                <Card
-                                  style={{
-                                    backgroundColor: "#1B244B",
-                                    // backgroundImage: `url(${bgImage})`,
-                                    backgroundSize: "cover",
-                                    backgroundRepeat: "no-repeat",
-                                    backgroundPosition: "center",
-                                    borderRadius: "5px",
-                                  }}
-                                >
-                                  <CardBody>
-                                    <div className="d-flex">
-                                      <div>
-                                        <img
-                                          src={cgbLogo}
-                                          className="cgb-logo"
-                                        />
-                                      </div>
-                                      <div>
-                                        <div className="d-flex align-items-center flex-column  header">
-                                          <p className=" text-center fw-bold">
-                                            Republic of the philippines
-                                          </p>
-                                          <p className="p-0 m-0 text-center fw-bold">
-                                            CITY BUSINESS AND LICENSING
-                                            DEPARTMENT
-                                          </p>
-                                        </div>
-                                      </div>
-                                    </div>
-                                    <div
-                                      className="header fw-normal "
-                                      style={{ marginTop: "30px" }}
-                                    >
-                                      <p className="p-0 m-0">
-                                        <span className="fw-bold me-2">
-                                          Requestor Name:{" "}
-                                        </span>
+                <Row className="g-3">
+                  <Col lg={6}>
+                    <div className="pm-panel h-100">
+                      <h5 className="pm-title">Transaction Details</h5>
+                      <div className="pm-receipt">
+                        <div className="d-flex align-items-center gap-3 pm-receipt-header">
+                          <img
+                            src={cgbLogo}
+                            className="cgb-logo"
+                            alt="City of Butuan seal"
+                          />
+                          <div>
+                            <p className="pm-receipt-sub">
+                              Republic of the Philippines
+                            </p>
+                            <p className="pm-receipt-dept">
+                              City Business and Licensing Department
+                            </p>
+                          </div>
+                        </div>
 
-                                        {isLoading
-                                          ? "loading"
-                                          : userData?.full_name}
-                                      </p>
-                                    </div>
-                                    <Table
-                                      className="transaction-table"
-                                      bordered
-                                    >
-                                      <thead>
-                                        <tr>
-                                          <th>Description</th>
-                                          <th>quantity</th>
-                                          <th>Amount</th>
-                                        </tr>
-                                      </thead>
-                                      <tbody>
-                                        <tr>
-                                          <td>{type?.label}</td>
-                                          <td>{paymentDetails?.quantity}</td>
-                                          <td>{`₱${paymentDetails?.billed_amount}.00`}</td>
-                                          {/* <td>{`₱ ${orderOfPaymentData?.billed_amount}`}</td> */}
-                                        </tr>
-                                        {applicationType === "good_moral" ||
-                                        applicationType === "mayors_permit"
-                                          ? clearance &&
-                                            clearance.map((item) => (
-                                              <tr key={item.id}>
-                                                <td> {item.name}</td>
-                                                <td>
-                                                  {" "}
-                                                  {paymentDetails.quantity}
-                                                </td>
-                                                <td>{`₱ ${item.amount}`}</td>
-                                              </tr>
-                                            ))
-                                          : null}
-                                        <tr style={{ height: "100px" }}>
-                                          <td></td>
-                                          <td></td>
-                                        </tr>
-                                        <tr>
-                                          <td>Total</td>
-                                          <td>{`${
-                                            applicationType === "good_moral"
-                                              ? paymentDetails.quantity * 3
-                                              : paymentDetails.quantity
-                                          }`}</td>
-                                          <td>{`₱ ${paymentDetails.total_amount}`}</td>
-                                        </tr>
-                                      </tbody>
-                                    </Table>
-                                    <div className="transaction-footer">
-                                      <p className="p-0 m-0">
-                                        <span className="fw-bold me-2">
-                                          Evaluated by:
-                                        </span>{" "}
-                                        {paymentDetails?.fullname}
-                                      </p>
-                                      <p className="p-0 m-0">
-                                        <span className="fw-bold me-2">
-                                          Date and TIme:{" "}
-                                        </span>{" "}
-                                        {formatDate(paymentDetails?.created_at)}
-                                      </p>
-                                    </div>
-                                  </CardBody>
-                                </Card>
-                              </Col>
-                            </Row>
-                          </CardBody>
-                        </Card>
-                      </Col>
-                      <Col
-                        style={{
-                          paddingRight: "0px",
-                          paddingLeft: "2px",
-                          height: "100%",
-                          display: "flex",
-                          flexDirection: "column",
-                        }}
-                      >
-                        <Card>
-                          <CardBody
-                            style={{
-                              backgroundColor: "white",
-                              padding: "10px",
-                            }}
+                        <div className="pm-receipt-meta">
+                          <span>Requestor Name</span>
+                          <strong>
+                            {isLoading ? "Loading..." : userData?.full_name}
+                          </strong>
+                        </div>
+
+                        <Table className="transaction-table mb-0" borderless>
+                          <thead>
+                            <tr>
+                              <th>Description</th>
+                              <th className="text-center">Qty</th>
+                              <th className="text-end">Amount</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr>
+                              <td>{type?.label}</td>
+                              <td className="text-center">
+                                {paymentDetails?.quantity}
+                              </td>
+                              <td className="text-end">
+                                {peso(paymentDetails?.billed_amount)}
+                              </td>
+                            </tr>
+                            {applicationType === "good_moral" ||
+                            applicationType === "mayors_permit"
+                              ? clearance &&
+                                clearance.map((item) => (
+                                  <tr key={item.id}>
+                                    <td>{item.name}</td>
+                                    <td className="text-center">
+                                      {paymentDetails?.quantity}
+                                    </td>
+                                    <td className="text-end">
+                                      {peso(item.amount)}
+                                    </td>
+                                  </tr>
+                                ))
+                              : null}
+                          </tbody>
+                          <tfoot>
+                            <tr>
+                              <td>Total</td>
+                              <td className="text-center">
+                                {applicationType === "good_moral"
+                                  ? paymentDetails?.quantity * 3
+                                  : paymentDetails?.quantity}
+                              </td>
+                              <td className="text-end">
+                                {peso(paymentDetails?.total_amount)}
+                              </td>
+                            </tr>
+                          </tfoot>
+                        </Table>
+
+                        <div className="pm-receipt-footer">
+                          <div>
+                            <span>Evaluated by</span>
+                            <strong>{paymentDetails?.fullname}</strong>
+                          </div>
+                          <div>
+                            <span>Date</span>
+                            <strong>
+                              {formatDate(paymentDetails?.created_at)}
+                            </strong>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </Col>
+
+                  <Col lg={6}>
+                    <div className="pm-panel h-100 d-flex flex-column">
+                      <h5 className="pm-title">Payment Method</h5>
+                      <div className="d-flex gap-2 mb-4">
+                        <label
+                          className={`pm-method disabled ${
+                            paymentMethod === "online" ? "active" : ""
+                          }`}
+                        >
+                          <span className="pm-badge">Coming soon</span>
+                          <input
+                            type="radio"
+                            name="payment_method"
+                            className="pm-radio"
+                            checked={paymentMethod === "online"}
+                            disabled
+                            readOnly
+                          />
+                          <i className="mdi mdi-bank" />
+                          <span>Online Payment</span>
+                        </label>
+                        <label
+                          className={`pm-method ${
+                            paymentMethod === "counter" ? "active" : ""
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="payment_method"
+                            className="pm-radio"
+                            checked={paymentMethod === "counter"}
+                            onChange={() => setPaymenyMethod("counter")}
+                          />
+                          <i className="mdi mdi-credit-card-outline" />
+                          <span>Over the Counter</span>
+                        </label>
+                      </div>
+
+                      {paymentMethod === "online" ? (
+                        <>
+                          <div className="pm-online-box mb-3">
+                            <p className="m-0 fw-bold pm-online-title">
+                              Landbank (ePayment Portal)
+                            </p>
+                            <p className="small mb-2">
+                              Rate: LBP ATM/Visa Debit Card -{" "}
+                              <strong>P 7 per transaction</strong> |
+                              BancNet-Member Bank ATM/Debit Cards -{" "}
+                              <strong>P17 per transaction</strong> | Cash
+                              Payment and e-Wallet (GCash, ShopeePay and
+                              GrabPay - <strong>P 30 per transaction</strong>)
+                            </p>
+                            <div className="d-flex gap-2">
+                              <img
+                                style={{ width: "60px", height: "40px" }}
+                                src={landBankLogo}
+                                alt="Landbank Logo"
+                              />
+                              <img
+                                style={{ width: "40px", height: "40px" }}
+                                src={spayLogo}
+                                alt="spay Logo"
+                              />
+                              <img
+                                style={{ width: "50px", height: "40px" }}
+                                src={gcashLogo}
+                                alt="gcash Logo"
+                              />
+                              <img
+                                style={{ width: "40px", height: "40px" }}
+                                src={grabpayLogo}
+                                alt="grabpay Logo"
+                              />
+                            </div>
+                          </div>
+
+                          <div className="d-flex gap-2">
+                            <Input
+                              type="checkbox"
+                              defaultChecked={approveTerm}
+                              onChange={(e) => {
+                                setApproveTerm(e.target.checked);
+                                if (e.target.checked) {
+                                  toggleTermsAndConditionsModal();
+                                }
+                              }}
+                            />
+                            <p>
+                              I have read and agreed to the{" "}
+                              <span
+                                style={{ color: "red", cursor: "pointer" }}
+                                onClick={toggleTermsAndConditionsModal}
+                              >
+                                Terms and conditions
+                              </span>
+                            </p>
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <Button
+                            type="button"
+                            className="pm-primary w-100"
+                            onClick={toggleGenerateModal}
                           >
-                            <Row>
-                              <Col>
-                                <Card>
-                                  <CardBody style={{ color: "" }}>
-                                    <Row>
-                                      <h4
-                                        style={{
-                                          color: "#0b2c72ff",
-                                          fontWeight: "bold",
-                                          marginBottom: "30px",
-                                        }}
-                                      >
-                                        Payment Method
-                                      </h4>
-                                      <Col className="d-flex ">
-                                        <Card
-                                          style={{
-                                            border: "3px solid ",
-                                            borderColor:
-                                              paymentMethod === "online"
-                                                ? "#5587F9"
-                                                : "#243375ff",
+                            <i className="mdi mdi-file-document-outline me-1" />
+                            Generate Order of Payment
+                          </Button>
+                          <small className="text-muted d-block mt-1 mb-3">
+                            Present the order of payment at the cashier, then
+                            enter your O.R. details below.
+                          </small>
 
-                                            maxWidth: "200px",
-                                            position: "relative",
-                                          }}
-                                          // onClick={() =>
-                                          //   setPaymenyMethod("online")
-                                          // }
-                                        >
-                                          <CardBody style={{ padding: "10px" }}>
-                                            <div
-                                              style={{
-                                                position: "absolute",
-                                                left: "-2px",
-                                                top: "-1px",
-                                                backgroundColor: "#9f9fa088",
-                                              }}
-                                            >
-                                              <p
-                                                style={{
-                                                  fontWeight: "bold",
-                                                  fontSize: "20px",
-                                                  color: "white",
-                                                  textAlign: "center",
-                                                }}
-                                              >
-                                                COMMING SOON
-                                              </p>
-                                            </div>
-                                            <div className="d-flex gap-2 justify-content-between ">
-                                              <i
-                                                className=" mdi mdi-bank fs-2"
-                                                style={{
-                                                  color:
-                                                    paymentMethod === "online"
-                                                      ? "#5587F9"
-                                                      : "#243375ff",
-                                                }}
-                                              ></i>
-                                              <input
-                                                type="radio"
-                                                checked={
-                                                  paymentMethod === "online" ||
-                                                  false
-                                                }
-                                              ></input>
-                                            </div>
-                                            <p className="m-0 p-0 text-center fw-bold">
-                                              Online Payment
-                                            </p>
-                                          </CardBody>
-                                        </Card>
-                                      </Col>
-                                      <Col className="d-flex">
-                                        <Card
-                                          style={{
-                                            border: "3px solid ",
-                                            borderColor:
-                                              paymentMethod === "counter"
-                                                ? "#5587F9"
-                                                : "#243375ff",
-                                            maxWidth: "140px",
-                                          }}
-                                          onClick={() =>
-                                            setPaymenyMethod("counter")
-                                          }
-                                        >
-                                          <CardBody style={{ padding: "10px" }}>
-                                            <div className="d-flex gap-2 justify-content-between">
-                                              <i
-                                                className=" mdi mdi-credit-card-outline fs-2"
-                                                style={{
-                                                  color:
-                                                    paymentMethod === "counter"
-                                                      ? "#5587F9"
-                                                      : "#243375ff",
-                                                }}
-                                              ></i>
-                                              <input
-                                                type="radio"
-                                                checked={
-                                                  paymentMethod === "counter" ||
-                                                  false
-                                                }
-                                              />
-                                            </div>
-                                            <p className="m-0 p-0 text-center fw-bold">
-                                              Over the Counter
-                                            </p>
-                                          </CardBody>
-                                        </Card>
-                                      </Col>
-                                    </Row>
-                                  </CardBody>
-                                </Card>
-                              </Col>
-                            </Row>
-                            {paymentMethod === "online" ? (
-                              <>
-                                <Card style={{ margin: "0px" }}>
-                                  <CardBody
-                                    style={{
-                                      border: "1px solid #a2a2a1",
-                                      borderRadius: "10px",
-                                    }}
-                                  >
-                                    <Row>
-                                      <Col className="d-flex gap-2">
-                                        <div>
-                                          {/* <Input type="radio" /> */}
-                                        </div>
-                                        <div>
-                                          <div>
-                                            <p
-                                              className="m-0 p-0 fw-bold"
-                                              style={{
-                                                fontSize: "20px",
-                                                color: "#0b2c72ff",
-                                              }}
-                                            >
-                                              Landbank (ePayment Portal)
-                                            </p>
-                                            <p style={{ fontSize: "14px" }}>
-                                              {" "}
-                                              Rate: LBP ATM/Visa Debit Card -{" "}
-                                              <strong>
-                                                P 7 per transaction{" "}
-                                              </strong>
-                                              | BancNet-Member Bank ATM/Debit
-                                              Cards -
-                                              <strong>
-                                                {" "}
-                                                P17 per transaction
-                                              </strong>{" "}
-                                              | Cash Payment and e-Wallet
-                                              (GCash, ShopeePay and GrabPay -
-                                              <strong>
-                                                P 30 per transaction
-                                              </strong>{" "}
-                                              )
-                                            </p>
-                                          </div>
-                                          <div className="d-flex gap-2">
-                                            <img
-                                              style={{
-                                                width: "60px",
-                                                height: "40px",
-                                              }}
-                                              src={landBankLogo}
-                                              alt="Landbank Logo"
-                                            />
-                                            <img
-                                              style={{
-                                                width: "40px",
-                                                height: "40px",
-                                              }}
-                                              src={spayLogo}
-                                              alt="spay Logo"
-                                            />
-                                            <img
-                                              style={{
-                                                width: "50px",
-                                                height: "40px",
-                                              }}
-                                              src={gcashLogo}
-                                              alt="gcash Logo"
-                                            />
-                                            <img
-                                              style={{
-                                                width: "40px",
-                                                height: "40px",
-                                              }}
-                                              src={grabpayLogo}
-                                              alt="grabpay Logo"
-                                            />
-                                          </div>
-                                        </div>
-                                      </Col>
-                                    </Row>
-                                  </CardBody>
-                                </Card>
+                          <FormGroup>
+                            <Label for="or_no">O.R No.</Label>
+                            <Input
+                              id="or_no"
+                              name={`or_no`}
+                              onChange={props.handleChange}
+                              placeholder="Enter O.R No."
+                            />
+                          </FormGroup>
 
-                                <Row>
-                                  <div className="d-flex gap-2">
-                                    <Input
-                                      type="checkbox"
-                                      defaultChecked={approveTerm}
-                                      onChange={(e) => {
-                                        setApproveTerm(e.target.checked);
-                                        if (e.target.checked) {
-                                          toggleTermsAndConditionsModal();
-                                        }
-                                      }}
-                                    />
-                                    <p>
-                                      I have read and agreed to the{" "}
-                                      <span
-                                        style={{
-                                          color: "red",
-                                          cursor: "pointer",
-                                        }}
-                                        onClick={toggleTermsAndConditionsModal}
-                                      >
-                                        Terms and conditions
-                                      </span>
-                                    </p>
-                                  </div>
-                                </Row>
-                              </>
-                            ) : (
-                              <>
-                                <Card>
-                                  <CardBody>
-                                    <Row>
-                                      <Col md={12}>
-                                        <FormGroup>
-                                          <div style={{ display: "block" }}>
-                                            <p
-                                              style={{
-                                                marginBottom: "0.5rem",
-                                                fontWeight: 500,
-                                              }}
-                                            >
-                                              Click to Generate Order of Payment
-                                            </p>
-                                            <Button
-                                              style={{
-                                                backgroundColor: "#1a56db",
-                                                width: "100%",
-                                                fontWeight: "600",
-                                                fontFamily:
-                                                  "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, Noto Sans, sans-serif, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji",
-                                                color: "white",
-                                              }}
-                                              onClick={toggleGenerateModal}
-                                            >
-                                              GENERATE
-                                            </Button>
-                                          </div>
-                                        </FormGroup>
-                                      </Col>
-                                    </Row>
-                                    <Row>
-                                      <Col md={12}>
-                                        <FormGroup>
-                                          <Label for="or_no">O.R No.</Label>
-                                          <Input
-                                            id="or_no"
-                                            name={`or_no`}
-                                            onChange={props.handleChange}
-                                            placeholder="Enter O.R No."
-                                          />
-                                        </FormGroup>
+                          <Row>
+                            <Col>
+                              <FormGroup>
+                                <Label for="date_of_payment">O.R Date</Label>
+                                <Input
+                                  id="date_of_payment"
+                                  name={`date_of_payment`}
+                                  onChange={props.handleChange}
+                                  value={props.values.date_of_payment}
+                                  type="date"
+                                />
+                              </FormGroup>
+                            </Col>
+                            <Col>
+                              <FormGroup>
+                                <Label for="paid_amount">Paid Amount</Label>
+                                <Input
+                                  id="paid_amount"
+                                  name={`paid_amount`}
+                                  onChange={props.handleChange}
+                                  value={props.values.paid_amount}
+                                  type="number"
+                                  readOnly
+                                />
+                              </FormGroup>
+                            </Col>
+                          </Row>
 
-                                        <Row>
-                                          <Col>
-                                            <FormGroup>
-                                              <Label for="date_of_payment">
-                                                O.R Date
-                                              </Label>
-                                              <Input
-                                                id="date_of_payment"
-                                                name={`date_of_payment`}
-                                                onChange={props.handleChange}
-                                                value={
-                                                  props.values.date_of_payment
-                                                }
-                                                type="date"
-                                              />
-                                            </FormGroup>
-                                          </Col>
-                                          <Col>
-                                            <FormGroup>
-                                              <Label for="paid_amount">
-                                                Paid Amount
-                                              </Label>
-                                              <Input
-                                                id="paid_amount"
-                                                name={`paid_amount`}
-                                                onChange={props.handleChange}
-                                                value={props.values.paid_amount}
-                                                type="number"
-                                                readOnly
-                                              />
-                                            </FormGroup>
-                                          </Col>
-                                        </Row>
+                          <FormGroup>
+                            <Label for="attachment">Upload Receipt</Label>
+                            <Input
+                              id="attachment"
+                              name={`attachment`}
+                              onChange={(event) => {
+                                props.setFieldValue(
+                                  "attachment",
+                                  event.currentTarget.files[0],
+                                );
+                              }}
+                              type="file"
+                              accept="image/*"
+                            />
+                          </FormGroup>
+                        </>
+                      )}
 
-                                        <FormGroup>
-                                          <div style={{ display: "block" }}>
-                                            <p
-                                              style={{
-                                                marginBottom: "0.5rem",
-                                                fontWeight: 500,
-                                              }}
-                                            >
-                                              Upload Receipt
-                                            </p>
-                                            <Input
-                                              id="attachment"
-                                              name={`attachment`}
-                                              onChange={(event) => {
-                                                props.setFieldValue(
-                                                  "attachment",
-                                                  event.currentTarget.files[0],
-                                                );
-                                              }}
-                                              type="file"
-                                              accept="image/*"
-                                            />
-                                          </div>
-                                        </FormGroup>
-                                      </Col>
-                                    </Row>
-                                  </CardBody>
-                                </Card>
-                              </>
-                            )}
-
-                            <Row>
-                              <div className="text-end ">
+                      <div className="d-flex justify-content-end mt-auto pt-3 border-top">
                                 {isPaying ? (
                                   <Button
                                     color="primary"
@@ -933,12 +702,8 @@ function PaymentModal({
                                 <Button color="secondary" onClick={toggleModal}>
                                   Close
                                 </Button>
-                              </div>
-                            </Row>
-                          </CardBody>
-                        </Card>
-                      </Col>
-                    </Row>
+                      </div>
+                    </div>
                   </Col>
                 </Row>
               </Form>

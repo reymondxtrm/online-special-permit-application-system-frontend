@@ -115,6 +115,8 @@ const Dashboard = () => {
       } catch (err) {}
     };
   }, []);
+  const [countsReload, setCountsReload] = useState(0);
+  const reloadCounts = () => setCountsReload((n) => n + 1);
   useEffect(() => {
     const fetchInitialCounts = async () => {
       try {
@@ -139,7 +141,7 @@ const Dashboard = () => {
       }
     };
     fetchInitialCounts();
-  }, []);
+  }, [countsReload]);
 
   return (
     <React.Fragment>
@@ -192,6 +194,7 @@ const Dashboard = () => {
                     >
                       {activeTab === "mayors_permit" ? (
                         <AdminTable
+                          onReload={reloadCounts}
                           status={"for_payment"}
                           activeTab={activeTab}
                           applicationType={"mayors_permit"}
@@ -213,6 +216,7 @@ const Dashboard = () => {
                     >
                       {activeTab === "good_moral" ? (
                         <AdminTable
+                          onReload={reloadCounts}
                           status={"for_payment"}
                           activeTab={activeTab}
                           applicationType={"good_moral"}
@@ -234,6 +238,7 @@ const Dashboard = () => {
                     >
                       {activeTab === "event" ? (
                         <AdminTable
+                          onReload={reloadCounts}
                           status={"for_payment"}
                           activeTab={activeTab}
                           applicationType={"event"}
@@ -256,6 +261,7 @@ const Dashboard = () => {
                     >
                       {activeTab === "motorcade" ? (
                         <AdminTable
+                          onReload={reloadCounts}
                           status={"for_payment"}
                           activeTab={activeTab}
                           applicationType={"motorcade"}
@@ -278,6 +284,7 @@ const Dashboard = () => {
                     >
                       {activeTab === "parade" ? (
                         <AdminTable
+                          onReload={reloadCounts}
                           status={"for_payment"}
                           activeTab={activeTab}
                           applicationType={"parade"}
@@ -299,6 +306,7 @@ const Dashboard = () => {
                     >
                       {activeTab === "recorrida" ? (
                         <AdminTable
+                          onReload={reloadCounts}
                           status={"for_payment"}
                           activeTab={activeTab}
                           applicationType={"recorrida"}
@@ -321,6 +329,7 @@ const Dashboard = () => {
                     >
                       {activeTab === "use_of_government_property" ? (
                         <AdminTable
+                          onReload={reloadCounts}
                           status={"for_payment"}
                           activeTab={activeTab}
                           applicationType={"use_of_government_property"}
@@ -333,6 +342,7 @@ const Dashboard = () => {
                     >
                       {activeTab === "occupational_permit" ? (
                         <AdminTable
+                          onReload={reloadCounts}
                           status={"for_payment"}
                           activeTab={activeTab}
                           applicationType={"occupational_permit"}

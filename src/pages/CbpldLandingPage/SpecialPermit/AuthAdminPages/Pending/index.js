@@ -102,6 +102,8 @@ const Pending = () => {
     };
   }, []);
 
+  const [countsReload, setCountsReload] = useState(0);
+  const reloadCounts = () => setCountsReload((n) => n + 1);
   useEffect(() => {
     const fetchInitialCounts = async () => {
       try {
@@ -126,7 +128,7 @@ const Pending = () => {
       }
     };
     fetchInitialCounts();
-  }, []);
+  }, [countsReload]);
   const action = useMemo(() => {
     if (activeTab === "occupational" && childTab === "company") {
       return getCompanyOccupatinalData;
@@ -184,6 +186,7 @@ const Pending = () => {
                       }
                     >
                       <AdminTable
+                        onReload={reloadCounts}
                         status="pending"
                         activeTab={activeTab}
                         count={newCounts.mayors_permit}
@@ -205,6 +208,7 @@ const Pending = () => {
                       }
                     >
                       <AdminTable
+                        onReload={reloadCounts}
                         status="pending"
                         activeTab={activeTab}
                         applicationType="good_moral"
@@ -225,6 +229,7 @@ const Pending = () => {
                       }
                     >
                       <AdminTable
+                        onReload={reloadCounts}
                         status="pending"
                         activeTab={activeTab}
                         applicationType="event"
@@ -245,6 +250,7 @@ const Pending = () => {
                       }
                     >
                       <AdminTable
+                        onReload={reloadCounts}
                         status="pending"
                         activeTab={activeTab}
                         applicationType="motorcade"
@@ -265,6 +271,7 @@ const Pending = () => {
                       }
                     >
                       <AdminTable
+                        onReload={reloadCounts}
                         status="pending"
                         activeTab={activeTab}
                         applicationType="parade"
@@ -285,6 +292,7 @@ const Pending = () => {
                       }
                     >
                       <AdminTable
+                        onReload={reloadCounts}
                         status="pending"
                         activeTab={activeTab}
                         applicationType="recorrida"
@@ -305,6 +313,7 @@ const Pending = () => {
                       }
                     >
                       <AdminTable
+                        onReload={reloadCounts}
                         status="pending"
                         activeTab={activeTab}
                         applicationType="use_of_government_property"

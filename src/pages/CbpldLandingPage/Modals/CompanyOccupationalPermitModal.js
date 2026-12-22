@@ -1,43 +1,80 @@
 import BasicInputField from "components/Forms/BasicInputField";
-import { helper } from "echarts/lib/export";
-import { FieldArray, Form, Formik, FormikProvider, useFormik } from "formik";
+import { FieldArray, Form, FormikProvider, useFormik } from "formik";
 import React, { useCallback, useRef, useState } from "react";
-import {
-  Button,
-  Col,
-  Input,
-  InputGroup,
-  Label,
-  Modal,
-  ModalBody,
-  ModalFooter,
-  ModalHeader,
-  Row,
-  Table,
-} from "reactstrap";
+import { Button, Col, Label, Modal, ModalBody, Row } from "reactstrap";
 
 import Select from "react-select";
-import PassportCamera from "../SpecialPermit/AuthClientPages/Common/PassportCamera";
-import CedulaAddtionalDetailsModal from "./CedulaAddtionalDetailsModal";
 import useSubmit from "hooks/Common/useSubmit";
 import * as Yup from "yup";
 import { useSelector } from "react-redux";
 import useGetImage from "hooks/Common/useGetImage";
 import Viewer from "react-viewer";
-import UploadWithCropperModal from "./UploadWithCropperModal";
+import IdPictureModal from "./IdPictureModal";
 import useImageCompressor from "hooks/Common/useImageCompressor";
+import {
+  PermitModalHeader,
+  DocumentProgress,
+  FormSection,
+  DocumentList,
+  DocumentRow,
+  DeclarationBox,
+  PermitModalFooter,
+} from "./PermitForm";
+
+const EMPTY_EMPLOYEE = {
+  fname: "",
+  mname: "",
+  lname: "",
+  suffix: "",
+  birth_date: "",
+  gender: "",
+  address_line: "",
+  date_hired: "",
+  subdivision: "",
+  barangay: "",
+  city: "",
+  province: "",
+  contact_no: "",
+  emergency_contact_name: "",
+  emergency_contact_relationship: "",
+  emergency_contact_number: "",
+  id_picture: null,
+  cedula: null,
+  certificate_of_employment: null,
+  training_certificate: null,
+  no_cedula: false,
+  citizenship: "",
+  civil_status: "",
+  place_of_birth: "",
+  blood_type: "",
+  height: "",
+  weight: "",
+  tin: "",
+  occupation: "",
+  monthly_salary: 0.0,
+};
+
+const DETAIL_FIELDS = [
+  "fname",
+  "lname",
+  "occupation",
+  "birth_date",
+  "gender",
+  "address_line",
+  "contact_no",
+  "emergency_contact_name",
+  "emergency_contact_relationship",
+  "emergency_contact_number",
+];
 
 export default function CompanyOccupationalPermitModal({
   isOpen,
   toggleModal,
 }) {
-  const formikRef = useRef();
-  const [cameraIsOpen, setCameraIsOpen] = useState(false);
-  const [activeIndex, setActiveIndex] = useState();
+  // { index, mode: "camera" | "upload", image? } while the ID picture window is open
+  const [idPictureFor, setIdPictureFor] = useState(null);
   const [isViewerOpen, setIsViewerOpen] = useState(false);
-  const [inputPicture, setInputPicture] = useState(null);
-  const [uploadImageMode, setUploadImageMode] = useState("camera");
-  const [uploadImageModal, setUploadImageModal] = useState(false);
+  const [proceed, setIsProceed] = useState(false);
   const { getImageHandle, isFetching, currentImage } = useGetImage();
 
   const cedulaCompressor = useImageCompressor({
@@ -63,41 +100,33 @@ export default function CompanyOccupationalPermitModal({
     { value: "PREFER NOT TO SAY", label: "Prefer not to say" },
   ];
 
-  const setIdPicture = (capturedPicture) => {
-    setInputPicture(capturedPicture);
-    toggleUploadImageModal();
-    togglePasssportCamera();
-  };
-
   const user = useSelector((state) => state.user);
-
-  const togglePasssportCamera = () => {
-    setCameraIsOpen((prev) => !prev);
-  };
+  const isMasseur = user?.companyType === "NON-FOOD-MASSEUR";
 
   const toggleImageViewer = useCallback(() => {
     setIsViewerOpen((prev) => !prev);
   }, []);
 
-  const onCropDone = (image) => {
-    validation.setFieldValue(`employees[${activeIndex}].id_picture`, image);
-    toggleUploadImageModal();
-  };
-
-  const toggleUploadImageModal = () => {
-    setUploadImageModal((prev) => !prev);
+  const onIdPictureDone = (image) => {
+    validation.setFieldValue(`employees[${idPictureFor.index}].id_picture`, image);
+    setIdPictureFor(null);
   };
 
   const handleClick = (index) => {
-    fileInputRef.current[index]?.click();
+    if (!fileInputRef.current[index]) return;
+    // reset so picking the same file again still fires onChange
+    fileInputRef.current[index].value = "";
+    fileInputRef.current[index].click();
   };
 
-  const handleChange = (e) => {
+  const handleChange = (e, index) => {
     const file = e.target.files[0];
     if (!file) return;
-    const url = URL.createObjectURL(file);
-    setInputPicture(url);
-    toggleUploadImageModal();
+    setIdPictureFor({
+      index,
+      mode: "upload",
+      image: URL.createObjectURL(file),
+    });
   };
 
   const getFormData = (object, form = new FormData(), namespace = "") => {
@@ -132,11 +161,11 @@ export default function CompanyOccupationalPermitModal({
       const compressed = await cedulaCompressor.handleImageChange(e, index);
       if (compressed) {
         props.setFieldValue(`employees[${index}].cedula`, compressed);
-        props.setFieldTouched(`employees[${index}].cedula`, true, true);
+        props.setFieldTouched(`employees[${index}].cedula`, true, false);
       }
     } else {
       props.setFieldValue(`employees[${index}].cedula`, file);
-      props.setFieldTouched(`employees[${index}].cedula`, true, true);
+      props.setFieldTouched(`employees[${index}].cedula`, true, false);
     }
   };
 
@@ -156,7 +185,7 @@ export default function CompanyOccupationalPermitModal({
         props.setFieldTouched(
           `employees[${index}].certificate_of_employment`,
           true,
-          true,
+          false,
         );
       }
     } else {
@@ -167,7 +196,7 @@ export default function CompanyOccupationalPermitModal({
       props.setFieldTouched(
         `employees[${index}].certificate_of_employment`,
         true,
-        true,
+        false,
       );
     }
   };
@@ -185,7 +214,7 @@ export default function CompanyOccupationalPermitModal({
         props.setFieldTouched(
           `employees[${index}].training_certificate`,
           true,
-          true,
+          false,
         );
       }
     } else {
@@ -193,7 +222,7 @@ export default function CompanyOccupationalPermitModal({
       props.setFieldTouched(
         `employees[${index}].training_certificate`,
         true,
-        true,
+        false,
       );
     }
   };
@@ -258,45 +287,12 @@ export default function CompanyOccupationalPermitModal({
     enableReinitialize: true,
     validationSchema: validationSchema,
     initialValues: {
-      employees: [
-        {
-          fname: "",
-          mname: "",
-          lname: "",
-          suffix: "",
-          birth_date: "",
-          gender: "",
-          address_line: "",
-          date_hired: "",
-          subdivision: "",
-          barangay: "",
-          city: "",
-          province: "",
-          contact_no: "",
-          emergency_contact_name: "",
-          emergency_contact_relationship: "",
-          emergency_contact_number: "",
-          id_picture: null,
-          cedula: null,
-          certificate_of_employment: null,
-          training_certificate: null,
-          no_cedula: false,
-          citizenship: "",
-          civil_status: "",
-          place_of_birth: "",
-          blood_type: "",
-          height: "",
-          weight: "",
-          tin: "",
-          occupation: "",
-          monthly_salary: 0.0,
-        },
-      ],
+      employees: [{ ...EMPTY_EMPLOYEE }],
     },
     onSubmit: async (values) => {
       try {
         const request = getFormData(values);
-        const response = await handleSubmit(
+        handleSubmit(
           {
             url: "api/client/company-occupational-permit-application",
             method: "POST",
@@ -310,19 +306,90 @@ export default function CompanyOccupationalPermitModal({
             },
           },
           [],
-          [toggleModal],
+          [
+            // useSubmit returns nothing; toggleArray only runs on success
+            () => {
+              validation.resetForm();
+              setIsProceed(false);
+              cedulaCompressor.reset();
+              certificateCompressor.reset();
+              trainingCompressor.reset();
+            },
+            toggleModal,
+          ],
         );
-        if (response) {
-          // formikRef.current.reset();
-          cedulaCompressor.reset();
-          certificateCompressor.reset();
-          trainingCompressor.reset();
-        }
       } catch (error) {
         console.log(error);
       }
     },
   });
+
+  const employees = validation.values.employees || [];
+  const touchedAt = (index, field) =>
+    validation.touched?.employees?.[index]?.[field];
+  const errorAt = (index, field) =>
+    validation.errors?.employees?.[index]?.[field];
+
+  const docsFor = (employee) => [
+    employee.id_picture,
+    employee.no_cedula || employee.cedula,
+    employee.certificate_of_employment,
+    ...(isMasseur ? [employee.training_certificate] : []),
+  ];
+  const totalDocs = employees.reduce((n, e) => n + docsFor(e).length, 0);
+  const uploadedDocs = employees.reduce(
+    (n, e) => n + docsFor(e).filter(Boolean).length,
+    0,
+  );
+  const missingDocs = totalDocs - uploadedDocs;
+  const missingDetails = (e) =>
+    DETAIL_FIELDS.filter((f) => !String(e[f] ?? "").trim()).length;
+  const incompleteEmployees = employees.filter((e) => missingDetails(e) > 0)
+    .length;
+  const itemsLeft = (e) =>
+    missingDetails(e) + docsFor(e).filter((d) => !d).length;
+  const isCompressing =
+    cedulaCompressor.isCompressing ||
+    certificateCompressor.isCompressing ||
+    trainingCompressor.isCompressing;
+
+  const missing = [
+    incompleteEmployees > 0 &&
+      `details for ${incompleteEmployees} employee${incompleteEmployees > 1 ? "s" : ""}`,
+    missingDocs > 0 &&
+      `${missingDocs} document${missingDocs > 1 ? "s" : ""}`,
+    !proceed && "the declaration",
+  ].filter(Boolean);
+
+  const field = (index, name, label, col, type = "text", required = false) => (
+    <BasicInputField
+      col={col}
+      label={label}
+      required={required}
+      type={type}
+      validation={validation}
+      name={`employees[${index}].${name}`}
+      value={employees[index]?.[name]}
+      touched={touchedAt(index, name)}
+      errors={errorAt(index, name)}
+      placeholder={label}
+    />
+  );
+
+  const docRow = (index, name, label, compressor, onChange) => (
+    <DocumentRow
+      label={label}
+      file={employees[index]?.[name]}
+      disabled={compressor.isCompressing}
+      warning={compressor.errors[index]}
+      error={touchedAt(index, name) && errorAt(index, name)}
+      onSelect={(e) => onChange(e, index, validation)}
+      onRemove={() => {
+        compressor.removeImage(index);
+        validation.setFieldValue(`employees[${index}].${name}`, null);
+      }}
+    />
+  );
 
   return (
     <React.Fragment>
@@ -341,690 +408,287 @@ export default function CompanyOccupationalPermitModal({
           />
         </>
       )}
-      {cameraIsOpen && (
-        <PassportCamera
-          onCapture={setIdPicture}
-          isOpen={cameraIsOpen}
-          toggle={togglePasssportCamera}
-          image={formikRef?.current?.values?.employees[activeIndex]?.id_picture}
-        />
-      )}
-      {uploadImageModal && (
-        <UploadWithCropperModal
-          openModal={uploadImageModal}
-          toggleModal={toggleUploadImageModal}
-          image={inputPicture}
-          onCropDone={onCropDone}
+      {idPictureFor && (
+        <IdPictureModal
+          isOpen
+          toggle={() => setIdPictureFor(null)}
+          initialMode={idPictureFor.mode}
+          initialImage={idPictureFor.image}
+          onDone={onIdPictureDone}
         />
       )}
 
-      <Modal toggle={toggleModal} isOpen={isOpen} fullscreen>
-        <ModalHeader toggle={toggleModal}>
-          <p
-            style={{
-              fontWeight: "bold",
-              letterSpacing: ".2rem",
-              fontSize: "18pt",
-              margin: "0",
-              padding: "0",
-              color: "#368be0",
-            }}
-          >
-            OCCUPATIONAL
-          </p>
-        </ModalHeader>
-        <ModalBody>
-          <FormikProvider value={validation}>
+      <Modal
+        toggle={toggleModal}
+        isOpen={isOpen}
+        backdrop="static"
+        scrollable
+        className="modal-dialog-centered pf-dialog pf-dialog-wide"
+        modalClassName="pf-modal"
+      >
+        <PermitModalHeader
+          icon="mdi-briefcase-outline"
+          eyebrow="Permit request"
+          title="Occupational Permit"
+          description="Add each employee with their details and documents. We'll review them before issuing the permits."
+          toggle={toggleModal}
+        />
+        <FormikProvider value={validation}>
+          <ModalBody>
             <Form onSubmit={validation.handleSubmit}>
+              <DocumentProgress uploaded={uploadedDocs} total={totalDocs} />
+
               <FieldArray name="employees">
                 {(fieldArrayHelper) => (
                   <>
-                    <Table striped className="align-top">
-                      <thead>
-                        <tr>
-                          <th>#</th>
-                          <th>NAME</th>
-                          <th>OCCUPATION</th>
-                          <th>DATE BIRTH</th>
-                          <th>GENDER</th>
-                          <th>HOME ADDRESS</th>
-                          <th>CONTACT NO.</th>
-                          <th>EMERGENCY CONTACT</th>
-                          <th>ID PICTURE</th>
-                          <th>CEDULA</th>
-                          <th>CERTIFICATE OF EMPLOYMENT</th>
-                          {user?.companyType === "NON-FOOD-MASSEUR" && (
-                            <th>TRAINING CERTIFICATE</th>
+                    {employees.map((employee, index) => (
+                      <div className="pf-employee" key={index}>
+                        <div className="pf-employee-head">
+                          <span className="pf-employee-avatar">
+                            {index + 1}
+                          </span>
+                          <div className="pf-employee-name">
+                            <p className="pf-employee-title">
+                              {[employee.fname, employee.lname]
+                                .filter((s) => s?.trim())
+                                .join(" ") || `Employee ${index + 1}`}
+                            </p>
+                            <span className="pf-employee-sub">
+                              {employee.occupation?.trim() ||
+                                "Occupation not set"}
+                            </span>
+                          </div>
+                          {itemsLeft(employee) === 0 ? (
+                            <span className="pf-chip is-done">
+                              <i className="mdi mdi-check-circle"></i>
+                              Complete
+                            </span>
+                          ) : (
+                            <span className="pf-chip">
+                              <i className="mdi mdi-alert-circle-outline"></i>
+                              {itemsLeft(employee)} item
+                              {itemsLeft(employee) > 1 ? "s" : ""} left
+                            </span>
                           )}
-                          <th>ACTIONS</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {validation?.values?.employees?.map(
-                          (employee, index) => (
-                            <tr key={index}>
-                              <th scope="row">{index + 1}</th>
-                              <td style={{ width: "10%" }}>
-                                <div className="d-flex flex-column gap-0">
-                                  <BasicInputField
-                                    type={"text"}
-                                    validation={validation}
-                                    name={`employees[${index}].fname`}
-                                    value={employee?.fname}
-                                    touched={
-                                      validation?.touched?.employees?.[index]
-                                        ?.fname
-                                    }
-                                    errors={
-                                      validation?.errors?.employees?.[index]
-                                        ?.fname
-                                    }
-                                    placeholder={"First name"}
-                                    col={12}
-                                  />
-                                  <BasicInputField
-                                    type={"text"}
-                                    validation={validation}
-                                    name={`employees[${index}].mname`}
-                                    value={employee.mname}
-                                    placeholder={"Middle name"}
-                                    touched={
-                                      validation?.touched?.employees?.[index]
-                                        ?.mname
-                                    }
-                                    errors={
-                                      validation?.errors?.employees?.[index]
-                                        ?.mname
-                                    }
-                                    col={12}
-                                  />
-                                  <BasicInputField
-                                    type={"text"}
-                                    validation={validation}
-                                    name={`employees[${index}].lname`}
-                                    value={employee?.lname}
-                                    placeholder={"Last name"}
-                                    touched={
-                                      validation?.touched?.employees?.[index]
-                                        ?.lname
-                                    }
-                                    errors={
-                                      validation?.errors?.employees?.[index]
-                                        ?.lname
-                                    }
-                                    col={12}
-                                  />
-                                  <BasicInputField
-                                    type={"text"}
-                                    validation={validation}
-                                    name={`employees[${index}].suffix`}
-                                    value={employee?.suffix}
-                                    placeholder={"Suffix"}
-                                    touched={
-                                      validation?.touched?.employees?.[index]
-                                        ?.suffix
-                                    }
-                                    errors={
-                                      validation?.errors?.employees?.[index]
-                                        ?.suffix
-                                    }
-                                    col={12}
-                                  />
-                                </div>
-                              </td>
-                              <td>
-                                <BasicInputField
-                                  validation={validation}
-                                  name={`employees[${index}].occupation`}
-                                  value={employee?.occupation}
-                                  type={"text"}
-                                  touched={
-                                    validation?.touched?.employees?.[index]
-                                      ?.occupation
-                                  }
-                                  placeholder={"Occupation"}
-                                  errors={
-                                    validation?.errors?.employees?.[index]
-                                      ?.occupation
-                                  }
-                                />
-                              </td>
-                              <td>
-                                <BasicInputField
-                                  validation={validation}
-                                  name={`employees[${index}].birth_date`}
-                                  value={employee?.birth_date}
-                                  type={"date"}
-                                  touched={
-                                    validation?.touched?.employees?.[index]
-                                      ?.birth_date
-                                  }
-                                  errors={
-                                    validation?.errors?.employees?.[index]
-                                      ?.birth_date
-                                  }
-                                />
-                              </td>
-                              <td>
-                                <Select
-                                  placeholder="Gender"
-                                  options={genderOptions}
-                                  value={genderOptions.find(
-                                    (option) =>
-                                      option.value === employee.gender,
-                                  )}
-                                  onChange={(selected) => {
-                                    validation.setFieldValue(
-                                      `employees[${index}].gender`,
-                                      selected.value,
-                                    );
-                                  }}
-                                  onBlur={() =>
-                                    validation.setFieldTouched(
-                                      `employees[${index}].gender`,
-                                      true,
-                                    )
-                                  }
-                                  styles={{
-                                    control: (base) => ({
-                                      ...base,
-                                      borderColor:
-                                        validation.touched.employees?.[index]
-                                          ?.gender &&
-                                        validation.errors.employees?.[index]
-                                          ?.gender
-                                          ? "#dc3545"
-                                          : base.borderColor,
-                                    }),
-                                  }}
-                                />
-                                {validation.touched.employees?.[index]
-                                  ?.gender &&
-                                validation.errors.employees?.[index]?.gender ? (
-                                  <div
-                                    className="text-danger mt-1"
-                                    style={{ fontSize: "11px" }}
-                                  >
-                                    {validation.errors.employees[index].gender}
-                                  </div>
-                                ) : null}
-                              </td>
+                          <button
+                            type="button"
+                            className="pf-btn-icon"
+                            aria-label={`Remove employee ${index + 1}`}
+                            title="Remove employee"
+                            disabled={employees.length === 1}
+                            onClick={() => fieldArrayHelper.remove(index)}
+                          >
+                            <i className="mdi mdi-trash-can-outline"></i>
+                          </button>
+                        </div>
 
-                              <td>
-                                <BasicInputField
-                                  validation={validation}
-                                  type={"text"}
-                                  name={`employees[${index}].address_line`}
-                                  value={employee.address_line}
-                                  errors={
-                                    validation?.errors?.employees?.[index]
-                                      ?.address_line
+                        <FormSection title="Personal details" icon="mdi-account-outline">
+                          <div className="pf-employee-personal">
+                            <div className="pf-photo-col">
+                              <div
+                                className={`pf-photo${
+                                  touchedAt(index, "id_picture") &&
+                                  errorAt(index, "id_picture")
+                                    ? " is-invalid"
+                                    : ""
+                                }`}
+                              >
+                                {employee.id_picture ? (
+                                  <img src={employee.id_picture} alt="ID" />
+                                ) : (
+                                  <>
+                                    <i className="mdi mdi-account-box-outline"></i>
+                                    <span>ID picture</span>
+                                  </>
+                                )}
+                              </div>
+                              <div className="pf-photo-actions">
+                                <button
+                                  type="button"
+                                  className="pf-btn-upload"
+                                  title="Take photo"
+                                  aria-label="Take photo"
+                                  onClick={() =>
+                                    setIdPictureFor({ index, mode: "camera" })
                                   }
-                                  touched={
-                                    validation?.touched?.employees?.[index]
-                                      ?.address_line
-                                  }
-                                  placeholder={"Street No./Purok"}
-                                  label={"House No. / Street / Purok"}
-                                />
-                                <BasicInputField
-                                  validation={validation}
-                                  type={"text"}
-                                  name={`employees[${index}].subdivision`}
-                                  value={employee.subdivision}
-                                  errors={
-                                    validation?.errors?.employees?.[index]
-                                      ?.subdivision
-                                  }
-                                  touched={
-                                    validation?.touched?.employees?.[index]
-                                      ?.subdivision
-                                  }
-                                  placeholder={"Subdivision"}
-                                  label={"Subdivision"}
-                                />
-                                <BasicInputField
-                                  validation={validation}
-                                  type={"text"}
-                                  name={`employees[${index}].barangay`}
-                                  value={employee.barangay}
-                                  errors={
-                                    validation?.errors?.employees?.[index]
-                                      ?.barangay
-                                  }
-                                  touched={
-                                    validation?.touched?.employees?.[index]
-                                      ?.barangay
-                                  }
-                                  placeholder={"Barangay"}
-                                  label={"Barangay"}
-                                />
-                                <BasicInputField
-                                  validation={validation}
-                                  type={"text"}
-                                  name={`employees[${index}].city`}
-                                  value={employee.city}
-                                  errors={
-                                    validation?.errors?.employees?.[index]?.city
-                                  }
-                                  touched={
-                                    validation?.touched?.employees?.[index]
-                                      ?.city
-                                  }
-                                  placeholder={"City/Municipality"}
-                                  label="City/Municipality"
-                                />
-                                <BasicInputField
-                                  validation={validation}
-                                  type={"text"}
-                                  name={`employees[${index}].province`}
-                                  value={employee.province}
-                                  errors={
-                                    validation?.errors?.employees?.[index]
-                                      ?.province
-                                  }
-                                  touched={
-                                    validation?.touched?.employees?.[index]
-                                      ?.province
-                                  }
-                                  placeholder={"Province"}
-                                  label="Province"
-                                />
-                              </td>
-                              <td>
-                                <BasicInputField
-                                  validation={validation}
-                                  type={"text"}
-                                  name={`employees[${index}].contact_no`}
-                                  value={employee.contact_no}
-                                  errors={
-                                    validation?.errors?.employees?.[index]
-                                      ?.contact_no
-                                  }
-                                  touched={
-                                    validation?.touched?.employees?.[index]
-                                      ?.contact_no
-                                  }
-                                  placeholder={"Phone number"}
-                                />
-                              </td>
-                              <td>
-                                {[
-                                  ["emergency_contact_name", "Full name"],
-                                  ["emergency_contact_relationship", "Relationship"],
-                                  ["emergency_contact_number", "Phone number"],
-                                ].map(([field, placeholder]) => (
-                                  <BasicInputField
-                                    key={field}
-                                    validation={validation}
-                                    type={"text"}
-                                    name={`employees[${index}].${field}`}
-                                    value={employee[field]}
-                                    errors={
-                                      validation?.errors?.employees?.[index]?.[
-                                        field
-                                      ]
+                                >
+                                  <i className="mdi mdi-camera"></i>
+                                </button>
+                                <button
+                                  type="button"
+                                  className="pf-btn-upload"
+                                  onClick={() => handleClick(index)}
+                                >
+                                  <i className="mdi mdi-upload"></i>
+                                  <span>Upload</span>
+                                </button>
+                              </div>
+                              <input
+                                type="file"
+                                accept="image/*"
+                                ref={(el) => (fileInputRef.current[index] = el)}
+                                className="d-none"
+                                onChange={(e) => handleChange(e, index)}
+                              />
+                              {touchedAt(index, "id_picture") &&
+                                errorAt(index, "id_picture") && (
+                                  <p className="pf-doc-feedback text-danger m-0">
+                                    {errorAt(index, "id_picture")}
+                                  </p>
+                                )}
+                            </div>
+                            <Row className="flex-grow-1">
+                              {field(index, "fname", "First name", 6, "text", true)}
+                              {field(index, "mname", "Middle name", 6)}
+                              {field(index, "lname", "Last name", 6, "text", true)}
+                              {field(index, "suffix", "Suffix", 6)}
+                              {field(index, "occupation", "Occupation", 6, "text", true)}
+                              {field(index, "birth_date", "Date of birth", 6, "date", true)}
+                              <Col md={6}>
+                                <div className="mb-3">
+                                  <Label className="form-label">
+                                    Gender
+                                    <span style={{ color: "red" }}>&nbsp;*</span>
+                                  </Label>
+                                  <Select
+                                    placeholder="Select gender"
+                                    options={genderOptions}
+                                    value={
+                                      genderOptions.find(
+                                        (o) => o.value === employee.gender,
+                                      ) || null
                                     }
-                                    touched={
-                                      validation?.touched?.employees?.[index]?.[
-                                        field
-                                      ]
-                                    }
-                                    placeholder={placeholder}
-                                  />
-                                ))}
-                              </td>
-                              <td>
-                                <div className="d-flex flex-column gap-2">
-                                  {validation.values.employees?.[index]
-                                    ?.id_picture && (
-                                    <img
-                                      src={
-                                        validation.values.employees[index]
-                                          .id_picture
-                                      }
-                                      alt="Captured ID"
-                                      className="img-fluid rounded border"
-                                      style={{
-                                        transition: "0.3s",
-                                        opacity: 1,
-                                        maxHeight: "300px",
-                                        objectFit: "cover",
-                                      }}
-                                    />
-                                  )}
-                                  <Button
-                                    color="primary"
-                                    size="sm"
-                                    type="button"
-                                    onClick={(e) => {
-                                      e.preventDefault();
-                                      togglePasssportCamera();
-                                      setActiveIndex(index);
-                                      setUploadImageMode("camera");
-                                    }}
-                                  >
-                                    <i className="mdi mdi-camera fs-5"></i>
-                                  </Button>
-                                  <Button
-                                    color="primary"
-                                    outline
-                                    size="sm"
-                                    onClick={() => {
-                                      handleClick(index);
-                                      setActiveIndex(index);
-                                      setUploadImageMode("upload");
-                                    }}
-                                  >
-                                    Upload image
-                                  </Button>
-                                  <input
-                                    type="file"
-                                    accept="image/*"
-                                    ref={(el) =>
-                                      (fileInputRef.current[index] = el)
-                                    }
-                                    style={{ display: "none" }}
-                                    onChange={(e) => handleChange(e)}
-                                  />
-                                  {validation.touched?.employees?.[index]
-                                    ?.id_picture &&
-                                    validation.errors?.employees?.[index]
-                                      ?.id_picture && (
-                                      <div
-                                        className="text-danger"
-                                        style={{ fontSize: "11px" }}
-                                      >
-                                        {
-                                          validation.errors.employees[index]
-                                            .id_picture
-                                        }
-                                      </div>
-                                    )}
-                                </div>
-                              </td>
-                              <td style={{ width: "10%" }}>
-                                <Input
-                                  type="file"
-                                  accept="image/*,application/pdf"
-                                  name={`employees[${index}].cedula`}
-                                  disabled={cedulaCompressor.isCompressing}
-                                  onChange={(e) =>
-                                    handleCedulaChange(e, index, validation)
-                                  }
-                                  onBlur={() =>
-                                    validation.setFieldTouched(
-                                      `employees[${index}].cedula`,
-                                      true,
-                                    )
-                                  }
-                                  invalid={
-                                    !employee.no_cedula &&
-                                    validation.touched.employees?.[index]
-                                      ?.cedula &&
-                                    Boolean(
-                                      validation.errors.employees?.[index]
-                                        ?.cedula,
-                                    )
-                                  }
-                                />
-                                {cedulaCompressor.isCompressing && (
-                                  <div
-                                    className="text-info mt-1"
-                                    style={{ fontSize: "11px" }}
-                                  >
-                                    Compressing...
-                                  </div>
-                                )}
-                                {cedulaCompressor.errors[index] && (
-                                  <div
-                                    className="text-warning mt-1"
-                                    style={{ fontSize: "11px" }}
-                                  >
-                                    Compression error:{" "}
-                                    {cedulaCompressor.errors[index]}
-                                  </div>
-                                )}
-
-                                {!employee.no_cedula &&
-                                  validation.touched.employees?.[index]
-                                    ?.cedula &&
-                                  validation.errors.employees?.[index]
-                                    ?.cedula && (
-                                    <div
-                                      className="text-danger mt-1"
-                                      style={{ fontSize: "11px" }}
-                                    >
-                                      {
-                                        validation.errors.employees[index]
-                                          .cedula
-                                      }
-                                    </div>
-                                  )}
-                              </td>
-                              <td style={{ width: "10%" }}>
-                                <Input
-                                  type="file"
-                                  accept="image/*,application/pdf"
-                                  disabled={certificateCompressor.isCompressing}
-                                  onChange={(e) =>
-                                    handleCertificateChange(
-                                      e,
-                                      index,
-                                      validation,
-                                    )
-                                  }
-                                  onBlur={() =>
-                                    validation.setFieldTouched(
-                                      `employees[${index}].certificate_of_employment`,
-                                      true,
-                                    )
-                                  }
-                                  invalid={
-                                    validation.touched?.employees?.[index]
-                                      ?.certificate_of_employment &&
-                                    Boolean(
-                                      validation.errors?.employees?.[index]
-                                        ?.certificate_of_employment,
-                                    )
-                                  }
-                                />
-                                {certificateCompressor.isCompressing && (
-                                  <div
-                                    className="text-info mt-1"
-                                    style={{ fontSize: "11px" }}
-                                  >
-                                    Compressing...
-                                  </div>
-                                )}
-                                {certificateCompressor.errors[index] && (
-                                  <div
-                                    className="text-warning mt-1"
-                                    style={{ fontSize: "11px" }}
-                                  >
-                                    Compression error:{" "}
-                                    {certificateCompressor.errors[index]}
-                                  </div>
-                                )}
-
-                                {validation.touched?.employees?.[index]
-                                  ?.certificate_of_employment &&
-                                  validation.errors?.employees?.[index]
-                                    ?.certificate_of_employment && (
-                                    <div
-                                      className="text-danger mt-1"
-                                      style={{ fontSize: "11px" }}
-                                    >
-                                      {
-                                        validation.errors.employees[index]
-                                          .certificate_of_employment
-                                      }
-                                    </div>
-                                  )}
-                              </td>
-
-                              {user?.companyType === "NON-FOOD-MASSEUR" && (
-                                <td style={{ width: "10%" }}>
-                                  <Input
-                                    type="file"
-                                    accept="image/*,application/pdf"
-                                    disabled={trainingCompressor.isCompressing}
-                                    onChange={(e) =>
-                                      handleTrainingChange(e, index, validation)
+                                    onChange={(selected) =>
+                                      validation.setFieldValue(
+                                        `employees[${index}].gender`,
+                                        selected.value,
+                                      )
                                     }
                                     onBlur={() =>
                                       validation.setFieldTouched(
-                                        `employees[${index}].training_certificate`,
+                                        `employees[${index}].gender`,
                                         true,
                                       )
                                     }
-                                    invalid={
-                                      validation.touched?.employees?.[index]
-                                        ?.training_certificate &&
-                                      Boolean(
-                                        validation.errors?.employees?.[index]
-                                          ?.training_certificate,
-                                      )
-                                    }
+                                    styles={{
+                                      control: (base) => ({
+                                        ...base,
+                                        borderColor:
+                                          touchedAt(index, "gender") &&
+                                          errorAt(index, "gender")
+                                            ? "#dc3545"
+                                            : base.borderColor,
+                                      }),
+                                    }}
                                   />
-                                  {trainingCompressor.isCompressing && (
-                                    <div
-                                      className="text-info mt-1"
-                                      style={{ fontSize: "11px" }}
-                                    >
-                                      Compressing...
-                                    </div>
-                                  )}
-                                  {trainingCompressor.errors[index] && (
-                                    <div
-                                      className="text-warning mt-1"
-                                      style={{ fontSize: "11px" }}
-                                    >
-                                      Compression error:{" "}
-                                      {trainingCompressor.errors[index]}
-                                    </div>
-                                  )}
-
-                                  {validation.touched?.employees?.[index]
-                                    ?.training_certificate &&
-                                    validation.errors?.employees?.[index]
-                                      ?.training_certificate && (
+                                  {touchedAt(index, "gender") &&
+                                    errorAt(index, "gender") && (
                                       <div
                                         className="text-danger mt-1"
                                         style={{ fontSize: "11px" }}
                                       >
-                                        {
-                                          validation.errors.employees[index]
-                                            .training_certificate
-                                        }
+                                        {errorAt(index, "gender")}
                                       </div>
                                     )}
-                                </td>
-                              )}
+                                </div>
+                              </Col>
+                              {field(index, "contact_no", "Contact no.", 6, "text", true)}
+                            </Row>
+                          </div>
+                        </FormSection>
 
-                              <td>
-                                <Button
-                                  color="danger"
-                                  size="sm"
-                                  disabled={
-                                    validation.values.employees.length === 1
-                                  }
-                                  onClick={() => fieldArrayHelper.remove(index)}
-                                >
-                                  <i className="mdi mdi-trash-can fs-5"></i>
-                                </Button>
-                              </td>
-                            </tr>
-                          ),
-                        )}
-                      </tbody>
-                    </Table>
-                    <Row>
-                      <Col>
-                        <Button
-                          color="primary"
-                          outline
-                          onClick={() => {
-                            fieldArrayHelper.push({
-                              fname: "",
-                              mname: "",
-                              lname: "",
-                              birth_date: "",
-                              gender: "",
-                              address_line: "",
-                              subdivision: "",
-                              barangay: "",
-                              city: "",
-                              province: "",
-                              contact_no: "",
-                              emergency_contact_name: "",
-                              emergency_contact_relationship: "",
-                              emergency_contact_number: "",
-                              id_picture: null,
-                              cedula: null,
-                              certificate_of_employment: null,
-                              training_certificate: null,
-                              no_cedula: false,
-                              citizenship: "",
-                              civil_status: "",
-                              place_of_birth: "",
-                              blood_type: "",
-                              height: "",
-                              weight: "",
-                              tin: "",
-                              occupation: "",
-                              monthly_salary: 0.0,
-                            });
-                          }}
+                        <FormSection title="Home address" icon="mdi-home-outline">
+                          <Row>
+                            {field(index, "address_line", "House No. / Street / Purok", 12, "text", true)}
+                            {field(index, "subdivision", "Subdivision", 6)}
+                            {field(index, "barangay", "Barangay", 6)}
+                            {field(index, "city", "City/Municipality", 6)}
+                            {field(index, "province", "Province", 6)}
+                          </Row>
+                        </FormSection>
+
+                        <FormSection title="Emergency contact" icon="mdi-phone-alert-outline">
+                          <Row>
+                            {field(index, "emergency_contact_name", "Full name", 12, "text", true)}
+                            {field(index, "emergency_contact_relationship", "Relationship", 6, "text", true)}
+                            {field(index, "emergency_contact_number", "Phone number", 6, "text", true)}
+                          </Row>
+                        </FormSection>
+
+                        <FormSection
+                          title="Documents"
+                          icon="mdi-file-document-multiple-outline"
+                          required
+                          hint="PDF, JPG or PNG"
                         >
-                          <i className="mdi mdi-plus"></i> Add Employee
-                        </Button>
-                      </Col>
-                    </Row>
+                          <DocumentList>
+                            {docRow(index, "cedula", "Community Tax Certificate (Cedula)", cedulaCompressor, handleCedulaChange)}
+                            {docRow(index, "certificate_of_employment", "Certificate of Employment", certificateCompressor, handleCertificateChange)}
+                            {isMasseur &&
+                              docRow(index, "training_certificate", "Training Certificate", trainingCompressor, handleTrainingChange)}
+                          </DocumentList>
+                        </FormSection>
+                      </div>
+                    ))}
+
+                    <button
+                      type="button"
+                      className="pf-add"
+                      onClick={() =>
+                        fieldArrayHelper.push({ ...EMPTY_EMPLOYEE })
+                      }
+                    >
+                      <span className="pf-add-icon">
+                        <i className="mdi mdi-account-plus-outline"></i>
+                      </span>
+                      <span className="pf-add-text">
+                        <strong>Add another employee</strong>
+                        <span>
+                          {employees.length} employee
+                          {employees.length > 1 ? "s" : ""} added · each needs
+                          their own details and documents
+                        </span>
+                      </span>
+                    </button>
                   </>
                 )}
               </FieldArray>
-              <hr />
-              <Row>
-                <div className="d-flex gap-2 justify-content-end">
-                  <Button
-                    color="success"
-                    type="submit"
-                    onClick={async () => {
-                      const errors = await validation.validateForm();
-                      validation.setTouched({
-                        employees: validation.values.employees.map(() => ({
-                          fname: true,
-                          lname: true,
-                          birth_date: true,
-                          gender: true,
-                          address_line: true,
-                          contact_no: true,
-                          emergency_contact_name: true,
-                          emergency_contact_relationship: true,
-                          emergency_contact_number: true,
-                          cedula: true,
-                          certificate_of_employment: true,
-                          training_certificate: true,
-                          id_picture: true,
-                        })),
-                      });
-
-                      if (Object.keys(errors).length === 0) {
-                        validation.handleSubmit();
-                      }
-                    }}
-                  >
-                    Submit
-                  </Button>
-                  <Button type="button" onClick={toggleModal}>
-                    Close
-                  </Button>
-                </div>
-              </Row>
             </Form>
-          </FormikProvider>
-        </ModalBody>
+
+            <DeclarationBox checked={proceed} onChange={setIsProceed} />
+          </ModalBody>
+        </FormikProvider>
+        <PermitModalFooter
+          missing={missing}
+          onCancel={toggleModal}
+          submitDisabled={!proceed || isCompressing}
+          submitLabel={isCompressing ? "Compressing..." : "Submit request"}
+          onSubmit={async () => {
+            const errors = await validation.validateForm();
+            validation.setTouched({
+              employees: employees.map(() => ({
+                fname: true,
+                lname: true,
+                occupation: true,
+                birth_date: true,
+                gender: true,
+                address_line: true,
+                contact_no: true,
+                emergency_contact_name: true,
+                emergency_contact_relationship: true,
+                emergency_contact_number: true,
+                cedula: true,
+                certificate_of_employment: true,
+                training_certificate: true,
+                id_picture: true,
+              })),
+            });
+
+            if (Object.keys(errors).length === 0 && proceed) {
+              validation.handleSubmit();
+            }
+          }}
+        />
       </Modal>
     </React.Fragment>
   );

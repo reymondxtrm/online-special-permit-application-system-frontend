@@ -13,6 +13,8 @@ import {
   Input,
   Label,
   FormGroup,
+  InputGroup,
+  InputGroupText,
 } from "reactstrap";
 import Select, { StylesConfig } from "react-select";
 import { FieldArray, Formik } from "formik";
@@ -33,11 +35,8 @@ function AmountModal({
   const formikRef = useRef(null);
   const [discountOption, setDiscountOptions] = useState([]);
   const [exempted, setExempted] = useState(false);
-  useEffect(() => {
-    if (exempted) {
-      formikRef.current.setFieldValue("amount", 0);
-    }
-  }, [exempted]);
+  // amount typed before toggling Exempted on, restored when toggled off
+  const savedAmountRef = useRef("");
   useEffect(() => {
     if (openModal) {
       axios
@@ -55,60 +54,48 @@ function AmountModal({
           },
           (error) => {
             console.log(error);
-          },
+          }
         );
     }
   }, [openModal]);
   const toggleResetExemption = () => {
     setExempted(!exempted);
   };
+  const handleClose = () => {
+    toggleModal();
+    setExempted(false);
+    if (
+      formikRef.current &&
+      typeof formikRef.current.resetForm === "function"
+    ) {
+      formikRef.current.resetForm();
+    }
+  };
   return (
     <React.Fragment>
       <Modal
         isOpen={openModal}
-        toggle={() => {
-          toggleModal();
-          setExempted(false);
-          if (
-            formikRef.current &&
-            typeof formikRef.current.resetForm === "function"
-          ) {
-            formikRef.current.resetForm();
-          }
-        }}
+        toggle={handleClose}
         fade={true}
         backdrop="static"
         centered
         keyboard
         style={{ overflowY: "auto" }}
       >
-        <ModalHeader
-          toggle={() => {
-            toggleModal();
-            setExempted(false);
-            if (
-              formikRef.current &&
-              typeof formikRef.current.resetForm === "function"
-            ) {
-              formikRef.current.resetForm();
-            }
-          }}
-        >
-          <p
-            style={{
-              fontWeight: "bold",
-              letterSpacing: ".2rem",
-              fontSize: "18pt",
-              margin: "0",
-              padding: "0",
-              color: "#368be0",
-            }}
+        <ModalHeader toggle={handleClose} className="border-bottom-0 pb-0">
+          <span
+            style={{ fontWeight: 700, fontSize: "1.25rem", color: "#1e293b" }}
           >
-            {"ENTER AMOUNT"}
-          </p>
+            Enter Amount
+          </span>
+          <div
+            className="text-muted"
+            style={{ fontSize: "0.8rem", fontWeight: 400 }}
+          >
+            Set the billed amount or mark the application as exempted.
+          </div>
         </ModalHeader>
-        <ModalBody>
-          {" "}
+        <ModalBody className="pt-3">
           <Formik
             innerRef={formikRef}
             initialValues={{
@@ -121,118 +108,121 @@ function AmountModal({
           >
             {(props) => (
               <Form>
-                <Col>
-                  <Row style={{ backgroundColor: "#cddfebff" }}>
-                    <Col md={12}>
-                      <FormGroup>
-                        <Label for="amount">Amount</Label>
-                        <Input
-                          id="amount"
-                          name={`amount`}
-                          type="number"
-                          placeholder="Enter amount"
-                          disabled={exempted}
-                          value={props.values.amount}
-                          onChange={props.handleChange}
-                        />
-                      </FormGroup>
-                    </Col>
-                  </Row>
-                  {permitType === "event" && (
-                    <Row>
-                      <Col md={12}>
-                        <FormGroup>
-                          <Label for="event_type">Event Type</Label>
-                          <Input
-                            id="event_type"
-                            name={`event_type`}
-                            type="text"
-                            placeholder="Event Type"
-                            value={props.values.event_type}
-                            onChange={props.handleChange}
-                          />
-                        </FormGroup>
-                      </Col>
-                    </Row>
+                <FormGroup>
+                  <Label for="amount" className="fw-semibold mb-1">
+                    Amount
+                  </Label>
+                  <InputGroup>
+                    <InputGroupText>₱</InputGroupText>
+                    <Input
+                      id="amount"
+                      name={`amount`}
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      placeholder="0.00"
+                      disabled={exempted}
+                      value={props.values.amount}
+                      onChange={props.handleChange}
+                      style={{ fontSize: "1.1rem", fontWeight: 600 }}
+                    />
+                  </InputGroup>
+                  {exempted && (
+                    <small className="text-muted">
+                      Amount is set to 0 for exempted applications.
+                    </small>
                   )}
-                  {!!discountOption && (
-                    <>
-                      <Row
-                        style={{
-                          backgroundColor: "#cddfebff",
-                          alignItems: "center",
-                          display: "flex",
-                          minHeight: "30px",
-                        }}
-                      >
-                        <div
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            marginTop: "5px",
+                </FormGroup>
+                {permitType === "event" && (
+                  <FormGroup>
+                    <Label for="event_type" className="fw-semibold mb-1">
+                      Event Type
+                    </Label>
+                    <Input
+                      id="event_type"
+                      name={`event_type`}
+                      type="text"
+                      placeholder="e.g. Concert, Fiesta, Sports Event"
+                      value={props.values.event_type}
+                      onChange={props.handleChange}
+                    />
+                  </FormGroup>
+                )}
+                {!!discountOption && (
+                  <div
+                    className="rounded-3 p-3"
+                    style={{
+                      border: `1px solid ${exempted ? "#93c5fd" : "#e2e8f0"}`,
+                      backgroundColor: exempted ? "#eff6ff" : "#f8fafc",
+                      transition: "all .15s ease",
+                    }}
+                  >
+                    {/* button instead of a native checkbox: mouse clicks on the
+                        checkbox never reached it on the admin pages */}
+                    <Button
+                      id="exempted"
+                      type="button"
+                      role="checkbox"
+                      aria-checked={exempted}
+                      color={exempted ? "primary" : "light"}
+                      className="d-flex align-items-center gap-2 fw-semibold"
+                      onClick={() => {
+                        const checked = !exempted;
+                        setExempted(checked);
+                        if (checked) {
+                          savedAmountRef.current = props.values.amount;
+                          props.setFieldValue("amount", 0);
+                        } else {
+                          props.setFieldValue("amount", savedAmountRef.current);
+                          // select remounts empty, so drop the stale hidden value
+                          props.setFieldValue("exemption_id", null);
+                        }
+                      }}
+                    >
+                      <i
+                        className={`mdi ${
+                          exempted
+                            ? "mdi-checkbox-marked"
+                            : "mdi-checkbox-blank-outline"
+                        } font-size-18`}
+                      />
+                      Exempted
+                    </Button>
+                    {exempted && (
+                      <div className="mt-3">
+                        <Label className="fw-semibold mb-1">
+                          Exemption <span className="text-danger">*</span>
+                        </Label>
+                        <Select
+                          options={discountOption}
+                          placeholder="Select ordinance..."
+                          menuPortalTarget={document.body}
+                          styles={{
+                            menuPortal: (base) => ({ ...base, zIndex: 9999 }),
                           }}
-                        >
-                          <FormGroup
-                            check
-                            inline
-                            className="d-flex justify-content-center"
-                          >
-                            <Input
-                              type="checkbox"
-                              className="me-2"
-                              style={{ width: "17px", height: "17px" }}
-                              value={exempted}
-                              onChange={(e) => {
-                                setExempted(e.target.checked);
-                              }}
-                            />
-                            <Label
-                              style={{
-                                color: "#2162a3ff",
-                                fontSize: "15px",
-                                fontWeight: "bold",
-                              }}
-                            >
-                              Exempted
-                            </Label>
-                          </FormGroup>
-                        </div>
-                      </Row>{" "}
-                      <Row
-                        style={{
-                          backgroundColor: "#cddfebff",
-                          paddingBottom: "15px",
-                        }}
-                      >
-                        <Col>
-                          <Label>Exemption</Label>
-                          <Select
-                            options={discountOption}
-                            onChange={(selected) => {
-                              props.setFieldValue(
-                                "exemption_id",
-                                selected.value,
-                              );
-                            }}
-                            isDisabled={!exempted}
-                          />
-                        </Col>
-                      </Row>
-                    </>
-                  )}
-                </Col>
+                          onChange={(selected) => {
+                            props.setFieldValue("exemption_id", selected.value);
+                          }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                )}
               </Form>
             )}
           </Formik>
         </ModalBody>
-        <ModalFooter>
+        <ModalFooter className="border-top-0 pt-0">
+          <Button color="light" onClick={handleClose}>
+            Cancel
+          </Button>
           <Button
             style={{
               backgroundColor: "#1a56db",
+              borderColor: "#1a56db",
               fontWeight: "600",
-              fontFamily:
-                "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, Noto Sans, sans-serif, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji",
               color: "white",
+              minWidth: "90px",
             }}
             onClick={() => {
               const formik = formikRef.current?.values || {};
@@ -277,21 +267,12 @@ function AmountModal({
                     //   formikRef.current.resetForm();
                     // }
                   },
-                ],
+                ]
               );
               // setExempted(false);
             }}
           >
-            SAVE
-          </Button>
-          <Button
-            color="secondary"
-            onClick={() => {
-              toggleModal();
-              // setExempted(false);
-            }}
-          >
-            Close
+            Save
           </Button>
         </ModalFooter>
       </Modal>

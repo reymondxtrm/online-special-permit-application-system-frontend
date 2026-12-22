@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Container, Row, Col, Card, CardBody, Input, Label } from "reactstrap";
 import Breadcrumbs from "components/Common/Breadcrumb";
 import { useSelector } from "react-redux";
+import { useLocation } from "react-router-dom";
 import Tab from "react-bootstrap/Tab";
 import Tabs from "react-bootstrap/Tabs";
 import ClientTable, { STATUS_LABELS } from "../Common/ClientTable";
@@ -23,6 +24,13 @@ const Applications = () => {
     user.accountType === "company" ? "occupational_permit" : "mayors_permit",
   );
   const [stage, setStage] = useState("");
+  const location = useLocation();
+
+  // Notification click passes { tab }; keyed on location.key so it works when already on this page.
+  useEffect(() => {
+    const tab = location.state?.tab;
+    if (PERMIT_TABS.some((t) => t.key === tab)) setActiveTab(tab);
+  }, [location.key]);
 
   // Mobile tabs scroll sideways; keep the active one visible ("nearest" avoids page jumps).
   useEffect(() => {

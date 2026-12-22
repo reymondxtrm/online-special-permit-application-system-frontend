@@ -1,0 +1,800 @@
+// Layout for the client permit application modals (header, document list, declaration, footer).
+.pf-dialog {
+  max-width: 640px;
+}
+
+.pf-modal {
+  --pf-border: #e5e7eb;
+  --pf-muted: #6b7280;
+  --pf-text: #111827;
+  --pf-primary: #1d4ed8;
+  --pf-primary-soft: #eff4ff;
+  --pf-success: #15803d;
+  --pf-success-soft: #e7f6ec;
+  --pf-surface: #f6f8fb;
+
+  .modal-content {
+    border: 0;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .modal-body {
+    padding: 1.75rem;
+  }
+}
+
+.pf-header {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  padding: 1.75rem 1.75rem 1.5rem;
+  border-bottom: 1px solid var(--pf-border);
+
+  .pf-header-icon {
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    background: var(--pf-primary-soft);
+    color: var(--pf-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+  }
+
+  .pf-eyebrow {
+    color: var(--pf-primary);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin: 0;
+  }
+
+  .pf-title {
+    color: var(--pf-text);
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin: 0.1rem 0 0.35rem;
+  }
+
+  .pf-description {
+    color: #4b5563;
+    margin: 0;
+  }
+
+  .btn-close {
+    margin-left: auto;
+    flex: 0 0 auto;
+  }
+}
+
+.pf-progress {
+  background: var(--pf-surface);
+  border: 1px solid #dbe4f3;
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+
+  .pf-progress-top {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.6rem;
+    font-weight: 600;
+    color: var(--pf-text);
+  }
+
+  .pf-progress-count {
+    font-weight: 400;
+    color: #374151;
+
+    strong {
+      color: var(--pf-primary);
+    }
+  }
+
+  .pf-progress-bar {
+    height: 8px;
+    border-radius: 99px;
+    background: #dde5f0;
+    overflow: hidden;
+
+    span {
+      display: block;
+      height: 100%;
+      background: var(--pf-primary);
+      border-radius: 99px;
+      transition: width 0.2s ease;
+    }
+  }
+}
+
+.pf-section {
+  margin-bottom: 1.5rem;
+}
+
+.pf-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+
+  .pf-section-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--pf-text);
+    margin: 0;
+  }
+
+  .pf-section-icon {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    border-radius: 8px;
+    background: var(--pf-primary-soft);
+    color: var(--pf-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+  }
+
+  .pf-section-hint {
+    color: var(--pf-muted);
+    font-size: 0.8rem;
+  }
+}
+
+.pf-doc-list {
+  border: 1px solid var(--pf-border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.pf-doc-row {
+  padding: 0.9rem 1rem;
+
+  & + & {
+    border-top: 1px solid var(--pf-border);
+  }
+
+  .pf-doc-main {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+
+  .pf-doc-icon {
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background: #f1f3f6;
+    color: var(--pf-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    overflow: hidden;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .pf-doc-text {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .pf-doc-label {
+    font-weight: 600;
+    color: var(--pf-text);
+    margin: 0;
+  }
+
+  .pf-doc-status {
+    color: var(--pf-muted);
+    font-size: 0.8rem;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pf-doc-actions {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .pf-btn-upload {
+    border: 1px solid #cfd5df;
+    background: #fff;
+    color: var(--pf-text);
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 0.45rem 0.9rem;
+
+    i {
+      color: var(--pf-primary);
+      margin-right: 0.35rem;
+    }
+
+    &:hover:not(:disabled) {
+      background: var(--pf-surface);
+    }
+  }
+
+  .pf-btn-link,
+  .pf-btn-upload {
+    white-space: nowrap;
+  }
+
+  .pf-btn-link {
+    border: 0;
+    background: none;
+    color: var(--pf-primary);
+    font-weight: 500;
+    padding: 0.35rem 0.5rem;
+  }
+
+  .pf-btn-icon {
+    border: 0;
+    background: none;
+    color: var(--pf-muted);
+    font-size: 1.15rem;
+    padding: 0.25rem 0.4rem;
+
+    &:hover:not(:disabled) {
+      color: #b91c1c;
+    }
+  }
+
+  &.is-done {
+    .pf-doc-icon {
+      background: var(--pf-success-soft);
+      color: var(--pf-success);
+    }
+
+    .pf-doc-status {
+      color: var(--pf-success);
+    }
+  }
+
+  &.is-invalid .pf-doc-icon {
+    background: #fdecec;
+    color: #b91c1c;
+  }
+
+  .pf-doc-feedback {
+    font-size: 0.8rem;
+    margin: 0.4rem 0 0 calc(40px + 0.9rem);
+  }
+}
+
+// Multi-person forms (e.g. company occupational permit): one card per person.
+.pf-dialog-wide {
+  max-width: 980px;
+}
+
+.pf-employee {
+  border: 1px solid #dbe4f3;
+  border-radius: 12px;
+  padding: 0 1.25rem 0.25rem;
+  margin-bottom: 1.25rem;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(17, 24, 39, 0.06);
+
+  // tinted strip across the top of the card
+  .pf-employee-head {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin: 0 -1.25rem 1.25rem;
+    padding: 0.9rem 1.25rem;
+    background: linear-gradient(90deg, var(--pf-primary-soft), #f8faff);
+    border-bottom: 1px solid #dbe4f3;
+  }
+
+  .pf-employee-avatar {
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--pf-primary);
+    color: #fff;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pf-employee-name {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .pf-employee-title {
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--pf-text);
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pf-employee-sub {
+    color: var(--pf-muted);
+    font-size: 0.8rem;
+  }
+
+  .pf-chip {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 99px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: #fff4e5;
+    color: #b45309;
+
+    &.is-done {
+      background: var(--pf-success-soft);
+      color: var(--pf-success);
+    }
+  }
+
+  // labels clearly stronger than placeholders
+  .form-label {
+    font-weight: 500;
+    color: #374151;
+    margin-bottom: 0.35rem;
+  }
+
+  .form-control::placeholder {
+    color: #a3aab5;
+  }
+
+  .pf-employee-personal {
+    display: flex;
+    gap: 1.25rem;
+    align-items: flex-start;
+  }
+
+  .pf-photo-col {
+    flex: 0 0 130px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .pf-photo {
+    width: 130px;
+    height: 160px;
+    border: 1px dashed #cfd5df;
+    border-radius: 10px;
+    background: var(--pf-surface);
+    color: var(--pf-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    overflow: hidden;
+    font-size: 0.8rem;
+
+    i {
+      font-size: 2.2rem;
+    }
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    &.is-invalid {
+      border-color: #dc3545;
+    }
+  }
+
+  .pf-photo-actions {
+    display: flex;
+    gap: 0.4rem;
+
+    .pf-btn-upload {
+      flex: 1 1 auto;
+      padding: 0.4rem 0.5rem;
+    }
+  }
+
+  .pf-photo-col .pf-doc-feedback {
+    font-size: 0.8rem;
+  }
+
+  .pf-employee-head .pf-btn-icon,
+  .pf-photo-actions .pf-btn-upload {
+    border-radius: 8px;
+  }
+
+  .pf-employee-head .pf-btn-icon {
+    border: 0;
+    background: none;
+    color: var(--pf-muted);
+    font-size: 1.2rem;
+
+    &:hover:not(:disabled) {
+      color: #b91c1c;
+    }
+
+    &:disabled {
+      opacity: 0.4;
+    }
+  }
+
+  .pf-photo-actions .pf-btn-upload {
+    border: 1px solid #cfd5df;
+    background: #fff;
+    color: var(--pf-text);
+    font-weight: 600;
+
+    i {
+      color: var(--pf-primary);
+    }
+
+    span {
+      margin-left: 0.25rem;
+    }
+
+    &:hover {
+      background: var(--pf-surface);
+    }
+  }
+}
+
+// Camera step (PassportCamera). Same passport ratio as the crop frame.
+.pf-camera {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  aspect-ratio: 150.5 / 192.94;
+  margin: 0 auto;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #1f2937;
+
+  .pf-camera-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .pf-camera-guide {
+    position: absolute;
+    top: 14%;
+    left: 50%;
+    width: 58%;
+    height: 62%;
+    transform: translateX(-50%);
+    border: 2px dashed rgba(255, 255, 255, 0.85);
+    border-radius: 50%;
+    box-shadow: 0 0 0 999px rgba(17, 24, 39, 0.35);
+    pointer-events: none;
+  }
+
+  .pf-camera-status {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 1.5rem;
+    text-align: center;
+    color: #e5e7eb;
+    background: rgba(17, 24, 39, 0.85);
+    font-size: 0.9rem;
+
+    i {
+      font-size: 2rem;
+    }
+  }
+}
+
+// Big "add another person" button under the cards.
+.pf-add {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
+  border: 2px dashed #9db5e8;
+  border-radius: 12px;
+  background: var(--pf-primary-soft);
+  color: var(--pf-primary);
+  text-align: left;
+  transition: background 0.15s ease, border-color 0.15s ease;
+
+  .pf-add-icon {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--pf-primary);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+  }
+
+  .pf-add-text {
+    display: flex;
+    flex-direction: column;
+
+    strong {
+      font-size: 1rem;
+    }
+
+    span {
+      color: var(--pf-muted);
+      font-size: 0.8rem;
+    }
+  }
+
+  &:hover {
+    background: #e2ebff;
+    border-color: var(--pf-primary);
+  }
+}
+
+// IdPictureModal step 1: Camera | Upload tabs, capture row, upload drop zone.
+.pf-tabs {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  margin-bottom: 1rem;
+  background: #f1f3f6;
+  border-radius: 10px;
+
+  button {
+    flex: 1 1 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--pf-muted);
+    font-weight: 600;
+    padding: 0.5rem 0.75rem;
+
+    &.is-active {
+      background: #fff;
+      color: var(--pf-primary);
+      box-shadow: 0 1px 3px rgba(17, 24, 39, 0.12);
+    }
+  }
+}
+
+.pf-capture {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+
+  .pf-btn-submit {
+    background: var(--pf-primary);
+    border-color: var(--pf-primary);
+    color: #fff;
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 0.55rem 1.75rem;
+
+    &:disabled {
+      background: #c3d0ea;
+      border-color: #c3d0ea;
+      color: #4b5a78;
+      opacity: 1;
+    }
+  }
+
+  p {
+    color: var(--pf-muted);
+    font-size: 0.8rem;
+    margin: 0;
+  }
+}
+
+.pf-dropzone {
+  width: 100%;
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border: 2px dashed #cfd5df;
+  border-radius: 12px;
+  background: var(--pf-surface);
+  color: var(--pf-muted);
+  padding: 1.5rem;
+  text-align: center;
+
+  i {
+    font-size: 2.5rem;
+    color: var(--pf-primary);
+  }
+
+  strong {
+    color: var(--pf-text);
+    font-size: 1rem;
+  }
+
+  span {
+    font-size: 0.8rem;
+  }
+
+  &:hover {
+    border-color: var(--pf-primary);
+    background: var(--pf-primary-soft);
+  }
+}
+
+// Photo crop step (IdPictureModal / PassportCropper).
+.pf-cropper {
+  position: relative;
+  width: 100%;
+  height: 360px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #1f2937;
+}
+
+.pf-zoom {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+
+  .form-range {
+    flex: 1 1 auto;
+  }
+
+  .pf-zoom-btn {
+    border: 0;
+    background: none;
+    color: var(--pf-muted);
+    font-size: 1.3rem;
+    line-height: 1;
+    padding: 0.25rem;
+
+    &:hover {
+      color: var(--pf-primary);
+    }
+  }
+}
+
+.pf-label {
+  font-weight: 600;
+  color: var(--pf-text);
+}
+
+.pf-declaration {
+  display: flex;
+  gap: 0.85rem;
+  align-items: flex-start;
+  background: var(--pf-surface);
+  border: 1px solid var(--pf-border);
+  border-radius: 10px;
+  padding: 1rem 1.1rem;
+  margin: 0;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+
+  i {
+    flex: 0 0 auto;
+    font-size: 1.4rem;
+    line-height: 1;
+  }
+
+  span {
+    color: #374151;
+  }
+}
+
+.pf-footer {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.1rem 1.75rem;
+  background: #fafbfc;
+  border-top: 1px solid var(--pf-border);
+
+  .pf-missing {
+    flex: 1 1 auto;
+    color: var(--pf-muted);
+    font-size: 0.8rem;
+    margin: 0;
+  }
+
+  .btn {
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 0.55rem 1.25rem;
+  }
+
+  .pf-btn-cancel {
+    background: #fff;
+    border: 1px solid #cfd5df;
+    // theme forces .btn-secondary { color: $gray-200 !important } (custom/components/_buttons.scss)
+    color: var(--pf-text) !important;
+
+    &:hover,
+    &:focus,
+    &:active {
+      background: #f3f4f6;
+      border-color: #b8c0cc;
+      color: var(--pf-text) !important;
+    }
+  }
+
+  .pf-btn-submit {
+    background: var(--pf-primary);
+    border-color: var(--pf-primary);
+    color: #fff;
+
+    &:disabled {
+      background: #c3d0ea;
+      border-color: #c3d0ea;
+      color: #4b5a78;
+      opacity: 1;
+    }
+  }
+}
+
+@media (max-width: 575.98px) {
+  .pf-header,
+  .pf-modal .modal-body,
+  .pf-footer {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .pf-footer {
+    flex-wrap: wrap;
+
+    .pf-missing {
+      flex-basis: 100%;
+    }
+  }
+
+  .pf-doc-row .pf-btn-upload span {
+    display: none;
+  }
+
+  .pf-employee .pf-employee-head {
+    flex-wrap: wrap;
+  }
+
+  .pf-employee .pf-employee-personal {
+    flex-direction: column;
+    align-items: center;
+  }
+}

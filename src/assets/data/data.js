@@ -37,14 +37,14 @@ export const USER_PRIVACY =
   "I hereby voluntarily declare that all the information provided in this request form for the special permit is true, accurate, and complete to the best of my knowledge and belief. I fully understand that any false, misleading, or incomplete information may result in the disapproval of my application.";
 
 export const REVISION_CODE = {
-  good_moral: "CBPLD.BPLD.C.002.REV02",
-  mayors_permit: "CBPLD.BPLD.C.002.REV02",
-  event: "CBPLD.BPLD.P.019.REV03",
-  motorcade: "CBPLD.BPLD.P.014.REV03",
+  good_moral: "CBPLD.BPLD.C.002.REV03",
+  mayors_permit: "CBPLD.BPLD.C.002.REV03",
+  event: "CBPLD.BPLD.P.019.REV04",
+  motorcade: "CBPLD.BPLD.P.014.REV04",
   parade: "CBPLD.BPLD.P.015.REV03",
   recorrida: "CBPLD.BPLD.P.016.REV03",
-  use_of_government_property: "CBPLD.BPLD.P.018.REV03",
-  occupational_permit: "CBPLD.BPLD.P.013.REV04",
+  use_of_government_property: "CBPLD.BPLD.P.018.REV04",
+  occupational_permit: "CBPLD.BPLD.P.013.REV05",
 };
 export const CITIZENSHIP_OPTIONS = [
   { value: "afghan", label: "Afghan" },
