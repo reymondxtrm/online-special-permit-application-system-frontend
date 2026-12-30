@@ -4,6 +4,7 @@ import "./OccupationalCertificate.css";
 import butuanOnLogo from "../../../../../assets/images/butuanOnLogoRising.png";
 import axios from "axios";
 import QrCodeGenerator from "../Certification/CertificateSections/QrCodeGenerator";
+import { REVISION_CODE } from "assets/data/data";
 
 const LONG_DATE = { year: "numeric", month: "long", day: "numeric" };
 
@@ -132,7 +133,7 @@ const OccupationalCertificate = forwardRef(({ applicationDetails }, ref) => {
 
         <div className="op-front-footer">
           <img src={butuanOnLogo} className="op-butuan-on" alt="" />
-          <span>CBPLD.BPLD.P.013.REV04</span>
+          <span>{REVISION_CODE.occupational_permit}</span>
         </div>
       </div>
 
