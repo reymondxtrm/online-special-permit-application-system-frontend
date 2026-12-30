@@ -20,11 +20,7 @@ export default function PermitStampWithExemption({
         <p className="fw-bold">{`(${toPascalCaseWithSpaces(exemptedCases)})`}</p>
       )}
       <p>
-        Date of Official Receipt issued:{" "}
-        <strong>{moment(dateIssued).format("MM/DD/YYYY")}</strong>
-      </p>
-      <p>
-        Prepared by: <strong>{approvedBy}</strong>
+        {moment(dateIssued).format("MM/DD/YYYY hh:mm A")} by: {approvedBy}
       </p>
     </div>
   );
