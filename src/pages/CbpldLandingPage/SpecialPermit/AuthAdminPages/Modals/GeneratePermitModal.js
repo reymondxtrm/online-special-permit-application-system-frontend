@@ -1138,7 +1138,7 @@ function GeneratePermitModal({
               address={data?.address} // Pass the second paragraph
               purpose={purpose}
               referenceNo={data?.application_reference}
-              dateIssued={data?.created_at}
+              dateIssued={data?.for_signature_at ?? data?.created_at}
               ORDate={data?.date_of_payment}
               approvedBy={data?.approved_by}
               orNo={data?.or_no}

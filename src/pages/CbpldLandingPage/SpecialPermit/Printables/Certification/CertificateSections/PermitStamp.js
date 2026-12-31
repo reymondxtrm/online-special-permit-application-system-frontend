@@ -1,7 +1,7 @@
 import React from "react";
 import moment from "moment";
 
-export default function PermitStamp({ orNo, ORDate, approvedBy }) {
+export default function PermitStamp({ orNo, ORDate, dateIssued, approvedBy }) {
   return (
     <div className="footer-left" style={{ padding: "20px" }}>
       <p>
@@ -11,7 +11,7 @@ export default function PermitStamp({ orNo, ORDate, approvedBy }) {
         Date of O.R. issued: <strong>{moment(ORDate).format("MM/DD/YYYY")}</strong>
       </p>
       <p>
-        {moment().format("MM/DD/YYYY hh:mm A")} by: {approvedBy}
+        {moment(dateIssued).format("MM/DD/YYYY hh:mm A")} by: {approvedBy}
       </p>
     </div>
   );
